@@ -40,8 +40,8 @@ class Bunker(GameObject):
             return False
         half_w = BUNKER_WIDTH / 2
         half_h = BUNKER_HEIGHT / 2
-        in_x = (self._x - half_w) <= px <= (self._x + half_w)
-        in_y = (self._y - half_h) <= py <= (self._y + half_h)
+        in_x = (self.x - half_w) <= px <= (self.x + half_w)
+        in_y = (self.y - half_h) <= py <= (self.y + half_h)
         return in_x and in_y
 
     # Author: [Your Name]
@@ -61,8 +61,8 @@ class Bunker(GameObject):
             stddraw.setPenColor(stddraw.color.GRAY)
 
         # Draw filled rectangle (lower-left corner based)
-        left = self._x - BUNKER_WIDTH / 2
-        bottom = self._y - BUNKER_HEIGHT / 2
+        left = self.x - BUNKER_WIDTH / 2
+        bottom = self.y - BUNKER_HEIGHT / 2
         stddraw.filledRectangle(left, bottom, BUNKER_WIDTH, BUNKER_HEIGHT)
 
         # White outline

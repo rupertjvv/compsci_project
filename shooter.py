@@ -1,6 +1,6 @@
 """
-shooter.py - Player-controlled ship at the bottom of the screen.
-Handles horizontal movement, turret rotation, and missile firing.
+shooter.py - Turret that player controls.
+Module handels horizontal movement, turret rotation, and missile firing.
 Author: [Your Name]
 """
 
@@ -9,137 +9,137 @@ import stddraw  # type: ignore
 from game_object import GameObject
 from constants import (SHOOTER_Y, SHOOTER_RADIUS, SHOOTER_SPEED,
                        TURRET_LENGTH, TURRET_ROTATE_SPEED,
-                       TURRET_START_ANGLE, TURRET_MIN_ANGLE,
+                        TURRET_MIN_ANGLE,
                        TURRET_MAX_ANGLE, RECHARGE_FRAMES)
 
 
 class Shooter(GameObject):
-    """The player's ship with a rotatable turret."""
+    #Player's moveable and rotatable turret
 
-    # Author: [Your Name]
     def __init__(self):
-        """Create a new shooter centred at the bottom of the screen."""
+        #Creates a new turret in middle at bottom of screen
         super().__init__(0.5, SHOOTER_Y)
-        self._angle = TURRET_START_ANGLE   # turret angle in degrees
-        self._moving = 0                   # -1 left, 0 stop, 1 right
-        self._rotating = 0                 # 1 counter-clockwise, -1 clockwise
-        self._recharge = 0                 # frames until next shot allowed
+        self.angle = 90   # turret angle in degrees (90 is straight up)
+        self.moving = 0                   # -1 left, 0 stop, 1 right
+        self.rotating = 0                 # 1 counter-clockwise, -1 clockwise
+        self.recharge = 0                 # frames till next shot allowed
 
-    # ---- Movement Controls ----
+    #Movement Controls
 
-    # Author: [Your Name]
+   
     def move_left(self):
-        """Start moving the shooter to the left."""
-        self._moving = -1
+        #Make turret moving to left horizontal
+        self.moving = -1
 
-    # Author: [Your Name]
+   
     def move_right(self):
-        """Start moving the shooter to the right."""
-        self._moving = 1
+        #Make turret moving to right horizontal
+        self.moving = 1
 
-    # Author: [Your Name]
+   
     def stop_moving(self):
-        """Stop horizontal movement."""
-        self._moving = 0
+        #Stop horizontal movement
+        self.moving = 0
 
-    # ---- Turret Rotation Controls ----
+    #Turret Rotation Controls
 
-    # Author: [Your Name]
+   
     def rotate_left(self):
-        """Start rotating turret to the left (counter-clockwise)."""
-        self._rotating = 1
+        #Start counter clockwise turret movement
+        self.rotating = 1
 
-    # Author: [Your Name]
+   
     def rotate_right(self):
-        """Start rotating turret to the right (clockwise)."""
-        self._rotating = -1
+        #Start clockwise turret movement
+        self.rotating = -1
 
-    # Author: [Your Name]
+   
     def stop_rotating(self):
-        """Stop turret rotation."""
-        self._rotating = 0
+        #Stop turret rotation
+        self.rotating = 0
 
-    # ---- Update ----
+    #Update
 
-    # Author: [Your Name]
+   
     def update(self):
-        """Update position, turret angle, and recharge each frame."""
-        # Horizontal movement
-        self._x += self._moving * SHOOTER_SPEED
+        #Update position + turret angle + recharge each frame
 
-        # Clamp to screen edges so shooter can't leave
-        if self._x < SHOOTER_RADIUS:
-            self._x = SHOOTER_RADIUS
-        if self._x > 1.0 - SHOOTER_RADIUS:
-            self._x = 1.0 - SHOOTER_RADIUS
+        #Horizontal movement
+        self.x += self.moving * SHOOTER_SPEED
 
-        # Turret rotation
-        self._angle += self._rotating * TURRET_ROTATE_SPEED
+        #Restrict turret to screen edges
+        if self.x < SHOOTER_RADIUS:
+            self.x = SHOOTER_RADIUS
+        if self.x > 1.0 - SHOOTER_RADIUS:
+            self.x = 1.0 - SHOOTER_RADIUS
 
-        # Clamp angle so turret cannot aim below horizontal
-        if self._angle < TURRET_MIN_ANGLE:
-            self._angle = TURRET_MIN_ANGLE
-        if self._angle > TURRET_MAX_ANGLE:
-            self._angle = TURRET_MAX_ANGLE
+        #Turret rotation
+        self.angle += self.rotating * TURRET_ROTATE_SPEED
 
-        # Count down recharge timer
-        if self._recharge > 0:
-            self._recharge -= 1
+        #Restrict turret angle so cant go below horizontal
+        if self.angle < TURRET_MIN_ANGLE:
+            self.angle = TURRET_MIN_ANGLE
+        if self.angle > TURRET_MAX_ANGLE:
+            self.angle = TURRET_MAX_ANGLE
 
-    # ---- Shooting ----
+        #Decrease recharge timer
+        if self.recharge > 0:
+            self.recharge -= 1
 
-    # Author: [Your Name]
+    #Shooting
+
+   
     def can_shoot(self) -> bool:
-        """Return True if the turret is ready to fire."""
-        return self._recharge <= 0
+        #Return True if the turret is ready to shoot 
+        return self.recharge <= 0
 
-    # Author: [Your Name]
+   
     def shoot(self) -> tuple:
-        """Fire a missile. Returns (tip_x, tip_y, angle) for creating it."""
-        self._recharge = RECHARGE_FRAMES
-        tip_x, tip_y = self._get_turret_tip()
-        return tip_x, tip_y, self._angle
+        #Shoot a missile. Returns tip_x, tip_y, angle for creating missile.
+        self.recharge = RECHARGE_FRAMES
+        tip_x, tip_y = self.get_turret_tip()
+        return tip_x, tip_y, self.angle
 
-    # ---- Helpers ----
+    #Helpers
 
-    # Author: [Your Name]
-    def _get_turret_tip(self) -> tuple:
-        """Calculate the (x, y) position of the turret tip."""
-        rad = math.radians(self._angle)
-        tip_x = self._x + TURRET_LENGTH * math.cos(rad)
-        tip_y = self._y + TURRET_LENGTH * math.sin(rad)
+   
+    def get_turret_tip(self) -> tuple:
+        #Calculate x, y position of the turret tip
+        rad = math.radians(self.angle)
+        tip_x = self.x + TURRET_LENGTH * math.cos(rad)
+        tip_y = self.y + TURRET_LENGTH * math.sin(rad)
         return tip_x, tip_y
 
-    # Author: [Your Name]
+   
     def get_angle(self) -> float:
         """Return the current turret angle in degrees."""
-        return self._angle
+        return self.angle
 
-    # Author: [Your Name]
+   
     def reset_position(self):
         """Reset the shooter to its starting state."""
-        self._x = 0.5
-        self._angle = TURRET_START_ANGLE
-        self._moving = 0
-        self._rotating = 0
-        self._recharge = 0
+        self.x = 0.5
+        self.angle = 90
+        self.moving = 0
+        self.rotating = 0
+        self.recharge = 0
 
     # ---- Drawing ----
 
-    # Author: [Your Name]
+   
     def draw(self):
         """Draw the shooter body and turret."""
         # Body - yellow filled circle
         stddraw.setPenColor(stddraw.color.YELLOW)
-        stddraw.filledCircle(self._x, self._y, SHOOTER_RADIUS)
+        stddraw.filledCircle(self.x, self.y, SHOOTER_RADIUS)
 
         # Body outline
         stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setPenRadius(0.002)
-        stddraw.circle(self._x, self._y, SHOOTER_RADIUS)
+        stddraw.circle(self.x, self.y, SHOOTER_RADIUS)
 
         # Turret - green line from centre to tip
-        tip_x, tip_y = self._get_turret_tip()
+        tip_x, tip_y = self.get_turret_tip()
         stddraw.setPenColor(stddraw.color.GREEN)
         stddraw.setPenRadius(0.005)
-        stddraw.line(self._x, self._y, tip_x, tip_y)
+        stddraw.line(self.x, self.y, tip_x, tip_y)

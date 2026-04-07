@@ -21,12 +21,12 @@ class Bomb(GameObject):
     # Author: [Your Name]
     def update(self):
         """Move the bomb downward each frame."""
-        self._y -= BOMB_SPEED
+        self.y -= BOMB_SPEED
 
     # Author: [Your Name]
     def is_on_screen(self) -> bool:
         """Return True if the bomb has not fallen off the bottom."""
-        return self._y > 0
+        return self.y > 0
 
     # Author: [Your Name]
     def is_active(self) -> bool:
@@ -44,4 +44,4 @@ class Bomb(GameObject):
         if not self.is_active():
             return
         stddraw.setPenColor(stddraw.color.RED)
-        stddraw.filledCircle(self._x, self._y, BOMB_RADIUS)
+        stddraw.filledCircle(self.x, self.y, BOMB_RADIUS)

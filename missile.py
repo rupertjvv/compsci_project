@@ -27,13 +27,13 @@ class Missile(GameObject):
     # Author: [Your Name]
     def update(self):
         """Move the missile one step along its trajectory."""
-        self._x += self._vx
-        self._y += self._vy
+        self.x += self._vx
+        self.y += self._vy
 
     # Author: [Your Name]
     def is_on_screen(self) -> bool:
         """Return True if the missile is within the visible area."""
-        return 0 <= self._x <= 1 and 0 <= self._y <= 1
+        return 0 <= self.x <= 1 and 0 <= self.y <= 1
 
     # Author: [Your Name]
     def is_active(self) -> bool:
@@ -51,4 +51,4 @@ class Missile(GameObject):
         if not self.is_active():
             return
         stddraw.setPenColor(stddraw.color.WHITE)
-        stddraw.filledCircle(self._x, self._y, MISSILE_RADIUS)
+        stddraw.filledCircle(self.x, self.y, MISSILE_RADIUS)

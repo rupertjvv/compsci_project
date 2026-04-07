@@ -14,7 +14,6 @@ SHOOTER_RADIUS = 0.028       # body radius
 SHOOTER_SPEED = 0.012        # horizontal speed per frame
 TURRET_LENGTH = 0.05         # length of the turret line
 TURRET_ROTATE_SPEED = 2.5    # degrees of rotation per frame
-TURRET_START_ANGLE = 90      # initial angle (straight up)
 TURRET_MIN_ANGLE = 10        # minimum angle from horizontal (right)
 TURRET_MAX_ANGLE = 170       # maximum angle from horizontal (left)
 

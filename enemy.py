@@ -53,8 +53,8 @@ class Enemy(GameObject):
     # Author: [Your Name]
     def set_position(self, x: float, y: float):
         """Update actual screen position (called by EnemyFormation)."""
-        self._x = x
-        self._y = y
+        self.x = x
+        self.y = y
 
     # Author: [Your Name]
     def draw(self):
@@ -64,23 +64,23 @@ class Enemy(GameObject):
 
         # Body - filled circle in the enemy's colour
         stddraw.setPenColor(self._color)
-        stddraw.filledCircle(self._x, self._y, ENEMY_RADIUS)
+        stddraw.filledCircle(self.x, self.y, ENEMY_RADIUS)
 
         # Outline
         stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setPenRadius(0.002)
-        stddraw.circle(self._x, self._y, ENEMY_RADIUS)
+        stddraw.circle(self.x, self.y, ENEMY_RADIUS)
 
         # Eyes - two small white dots
         eye_dx = ENEMY_RADIUS * 0.35
         eye_dy = ENEMY_RADIUS * 0.15
         eye_r = ENEMY_RADIUS * 0.15
-        stddraw.filledCircle(self._x - eye_dx, self._y + eye_dy, eye_r)
-        stddraw.filledCircle(self._x + eye_dx, self._y + eye_dy, eye_r)
+        stddraw.filledCircle(self.x - eye_dx, self.y + eye_dy, eye_r)
+        stddraw.filledCircle(self.x + eye_dx, self.y + eye_dy, eye_r)
 
         # Mouth - small line
         mouth_w = ENEMY_RADIUS * 0.3
-        mouth_y = self._y - ENEMY_RADIUS * 0.3
+        mouth_y = self.y - ENEMY_RADIUS * 0.3
         stddraw.setPenRadius(0.002)
-        stddraw.line(self._x - mouth_w, mouth_y,
-                     self._x + mouth_w, mouth_y)
+        stddraw.line(self.x - mouth_w, mouth_y,
+                     self.x + mouth_w, mouth_y)

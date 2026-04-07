@@ -11,18 +11,18 @@ class GameObject:
     # Author: [Your Name]
     def __init__(self, x: float, y: float):
         """Create a game object at position (x, y)."""
-        self._x = x
-        self._y = y
+        self.x = x
+        self.y = y
 
     # Author: [Your Name]
     def get_x(self) -> float:
         """Return the x coordinate."""
-        return self._x
+        return self.x
 
     # Author: [Your Name]
     def get_y(self) -> float:
         """Return the y coordinate."""
-        return self._y
+        return self.y
 
     # Author: [Your Name]
     def update(self):
