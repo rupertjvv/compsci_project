@@ -30,7 +30,7 @@ class Enemy(GameObject):
         """Return the original grid x position."""
         return self._base_x
 
-    # Author: [Your Name]
+    # Author: Rupert van Vuuren
     def get_base_y(self) -> float:
         """Return the original grid y position."""
         return self._base_y
