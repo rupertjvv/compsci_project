@@ -12,10 +12,10 @@ import stddraw  # type: ignore
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
-from bunker import Bunker
+from shields import Shield
 from constants import (CANVAS_WIDTH, CANVAS_HEIGHT, FPS_DELAY,
                        STARTING_LIVES, GAME_OVER_DELAY, LEVEL_UP_DELAY,
-                       NUM_STARS, NUM_BUNKERS, BUNKER_Y,
+                       NUM_STARS, NUM_SHIELDS, SHIELD_Y,
                        SHOOTER_RADIUS, BOMB_RADIUS)
 
 
@@ -41,7 +41,7 @@ class GameState:
         self._enemies = EnemyFormation(1)
         self._missiles = []
         self._bombs = []
-        self._bunkers = self._create_bunkers()
+        self._shields = self._create_shields()
 
         # Visual / timing
         self._stars = self._create_stars()
@@ -67,14 +67,14 @@ class GameState:
         return stars
 
     # Author: [Your Name]
-    def _create_bunkers(self) -> list:
-        """Create evenly-spaced bunkers across the screen."""
-        bunkers = []
-        spacing = 1.0 / (NUM_BUNKERS + 1)
-        for i in range(NUM_BUNKERS):
+    def _create_shields(self) -> list:
+        """Create evenly-spaced shields across the screen."""
+        shields = []
+        spacing = 1.0 / (NUM_SHIELDS + 1)
+        for i in range(NUM_SHIELDS):
             x = spacing * (i + 1)
-            bunkers.append(Bunker(x, BUNKER_Y))
-        return bunkers
+            shields.append(Shield(x, SHIELD_Y))
+        return shields
 
     # ================================================================
     #  Main game loop
@@ -183,7 +183,7 @@ class GameState:
         self._enemies = EnemyFormation(self._level)
         self._missiles = []
         self._bombs = []
-        self._bunkers = self._create_bunkers()
+        self._shields = self._create_shields()
         self._show_help = False
 
     # Author: [Your Name]
@@ -193,7 +193,7 @@ class GameState:
         self._enemies = EnemyFormation(self._level)
         self._missiles = []
         self._bombs = []
-        self._bunkers = self._create_bunkers()
+        self._shields = self._create_shields()
         self._shooter.reset_position()
         self._state = "playing"
 
@@ -262,18 +262,18 @@ class GameState:
                 self._score += hit_score
                 m.deactivate()
 
-        # --- Projectile-Bunker collisions ---
-        for bunker in self._bunkers:
-            if bunker.is_destroyed():
+        # --- Projectile-Shield collisions ---
+        for shield in self._shields:
+            if shield.is_destroyed():
                 continue
             for m in self._missiles:
-                if m.is_active() and bunker.check_hit(m.get_x(), m.get_y()):
+                if m.is_active() and shield.check_hit(m.get_x(), m.get_y()):
                     m.deactivate()
-                    bunker.hit()
+                    shield.hit()
             for b in self._bombs:
-                if b.is_active() and bunker.check_hit(b.get_x(), b.get_y()):
+                if b.is_active() and shield.check_hit(b.get_x(), b.get_y()):
                     b.deactivate()
-                    bunker.hit()
+                    shield.hit()
 
         # --- Clean up deactivated projectiles ---
         active_missiles = []
@@ -411,9 +411,9 @@ class GameState:
         stddraw.clear(stddraw.color.BLACK)
         self._draw_stars()
 
-        # Bunkers
-        for bunker in self._bunkers:
-            bunker.draw()
+        # Shields
+        for shield in self._shields:
+            shield.draw()
 
         # Enemies
         self._enemies.draw()

@@ -39,12 +39,12 @@ BOMB_SPEED = 0.007           # downward speed per frame
 BOMB_RADIUS = 0.006          # drawing radius
 BOMB_CHANCE = 0.008          # probability per frame that a bomb is dropped
 
-# ---- Bunker Settings (Extension: Bunkers) ----
-BUNKER_WIDTH = 0.09          # full width of bunker rectangle
-BUNKER_HEIGHT = 0.035        # full height
-BUNKER_Y = 0.20              # y position of bunker centres
-BUNKER_MAX_HP = 4            # hit points before destruction
-NUM_BUNKERS = 3              # number of bunkers
+# ---- Shield Settings (Extension: Shields) ----
+SHIELD_WIDTH = 0.09          # full width of shield rectangle
+SHIELD_HEIGHT = 0.035        # full height
+SHIELD_Y = 0.20              # y position of shield centres
+SHIELD_MAX_HP = 4            # hit points before destruction
+NUM_SHIELDS = 3              # number of shields
 
 # ---- Game Settings ----
 STARTING_LIVES = 3           # lives at the start
