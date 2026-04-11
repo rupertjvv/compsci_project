@@ -1,7 +1,18 @@
 """
 bomb.py - Bomb dropped by enemies toward the shooter.
 Extension: Enemy counterattack feature.
-Author: [Your Name]
+
+This class acts as a subclass of GameObject.
+
+It accounts for the bomb behaviour:
+ - update()
+ - is_on_screen()
+ - is_active()
+ - deactivate()
+ - draw()
+
+Author: Jandre
+
 """
 
 import stddraw  # type: ignore
@@ -10,37 +21,30 @@ from constants import BOMB_SPEED, BOMB_RADIUS
 
 
 class Bomb(GameObject):
-    """A bomb dropped by an enemy, falling straight down."""
 
-    # Author: [Your Name]
+    #Jandre - Created function, spawns bomb at alien pos and makes it active
     def __init__(self, x: float, y: float):
-        """Create a bomb at position (x, y)."""
         super().__init__(x, y)
-        self._active = True
+        self.active = True
 
-    # Author: [Your Name]
+    #Jandre - Created function to make the bomb fall down. minus cause it goes down the y axis
     def update(self):
-        """Move the bomb downward each frame."""
         self.y -= BOMB_SPEED
 
-    # Author: [Your Name]
+    #Jandre - Created function, checks if bomb is still above the bottom of the screen (0)
     def is_on_screen(self) -> bool:
-        """Return True if the bomb has not fallen off the bottom."""
         return self.y > 0
 
-    # Author: [Your Name]
+    #Jandre - Created function, returns true if bomb is falling and on screen
     def is_active(self) -> bool:
-        """Return True if the bomb is still in play."""
-        return self._active and self.is_on_screen()
+        return self.active and self.is_on_screen()
 
-    # Author: [Your Name]
+    #Jandre - Created function to turn off bomb when it hits something like a sheild or the player
     def deactivate(self):
-        """Remove the bomb from play (it hit something)."""
-        self._active = False
+        self.active = False
 
-    # Author: [Your Name]
+    #Jandre - Created function, draws the bomb as a red dot. Edited the radius to use the bomb radius constant instead of a hard coded val
     def draw(self):
-        """Draw the bomb as a small red circle."""
         if not self.is_active():
             return
         stddraw.setPenColor(stddraw.color.RED)

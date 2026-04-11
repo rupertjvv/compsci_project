@@ -1,7 +1,26 @@
 """
 shooter.py - Turret that player controls.
 Module handels horizontal movement, turret rotation, and missile firing.
-Author: [Your Name]
+
+This class acts as a subclass of GameObject.
+
+It accounts for the player's turret behaviour:
+ - move_left()
+ - move_right()
+ - stop_moving()
+ - rotate_left()
+ - rotate_right()
+ - stop_rotating()
+ - update()
+ - can_shoot()
+ - shoot()
+ - get_turret_tip()
+ - get_angle()
+ - reset_position()
+ - draw()
+ 
+Author: Jandre
+
 """
 
 import math
@@ -9,61 +28,46 @@ import stddraw  # type: ignore
 from game_object import GameObject
 from constants import (SHOOTER_Y, SHOOTER_RADIUS, SHOOTER_SPEED,
                        TURRET_LENGTH, TURRET_ROTATE_SPEED,
-                        TURRET_MIN_ANGLE,
+                       TURRET_MIN_ANGLE,
                        TURRET_MAX_ANGLE, RECHARGE_FRAMES)
 
 
 class Shooter(GameObject):
-    #Player's moveable and rotatable turret
 
+    #Jandre - Created function, initialised turret in middle at bottom of screen with default states
     def __init__(self):
-        #Creates a new turret in middle at bottom of screen
         super().__init__(0.5, SHOOTER_Y)
         self.angle = 90   # turret angle in degrees (90 is straight up)
         self.moving = 0                   # -1 left, 0 stop, 1 right
         self.rotating = 0                 # 1 counter-clockwise, -1 clockwise
         self.recharge = 0                 # frames till next shot allowed
 
-    #Movement Controls
-
-   
+    #Jandre - Created function, sets moving state to left horizontal
     def move_left(self):
-        #Make turret moving to left horizontal
         self.moving = -1
 
-   
+    #Jandre - Created function, sets moving state to right horizontal
     def move_right(self):
-        #Make turret moving to right horizontal
         self.moving = 1
 
-   
+    #Jandre - Created function, stops horizontal movement
     def stop_moving(self):
-        #Stop horizontal movement
         self.moving = 0
 
-    #Turret Rotation Controls
-
-   
+    #Jandre - Created function, sets rotating state to counter-clockwise
     def rotate_left(self):
-        #Start counter clockwise turret movement
         self.rotating = 1
 
-   
+    #Jandre - Created function, sets rotating state to clockwise
     def rotate_right(self):
-        #Start clockwise turret movement
         self.rotating = -1
 
-   
+    #Jandre - Created function, stops turret rotation
     def stop_rotating(self):
-        #Stop turret rotation
         self.rotating = 0
 
-    #Update
-
-   
+    #Jandre - Restructured function, handels position updates, boundaries, rotation limits, and recharge timer
     def update(self):
-        #Update position + turret angle + recharge each frame
-
         #Horizontal movement
         self.x += self.moving * SHOOTER_SPEED
 
@@ -86,59 +90,47 @@ class Shooter(GameObject):
         if self.recharge > 0:
             self.recharge -= 1
 
-    #Shooting
-
-   
+    #Jandre - Created function, returns true if recharge timer is ready to shoot
     def can_shoot(self) -> bool:
-        #Return True if the turret is ready to shoot 
         return self.recharge <= 0
 
-   
+    #Jandre - Created function, resets recharge timer and returns tip coordinates and angle for missile creation
     def shoot(self) -> tuple:
-        #Shoot a missile. Returns tip_x, tip_y, angle for creating missile.
         self.recharge = RECHARGE_FRAMES
         tip_x, tip_y = self.get_turret_tip()
         return tip_x, tip_y, self.angle
 
-    #Helpers
-
-   
+    #Jandre - Created function, uses math libraries to calculate x, y position of turret tip based on angle
     def get_turret_tip(self) -> tuple:
-        #Calculate x, y position of the turret tip
         rad = math.radians(self.angle)
         tip_x = self.x + TURRET_LENGTH * math.cos(rad)
         tip_y = self.y + TURRET_LENGTH * math.sin(rad)
         return tip_x, tip_y
 
-   
+    #Jandre - Created function, returns the current turret angle in degrees
     def get_angle(self) -> float:
-        """Return the current turret angle in degrees."""
         return self.angle
 
-   
+    #Jandre - Created function, resets all turret variables to their default starting conditions
     def reset_position(self):
-        """Reset the shooter to its starting state."""
         self.x = 0.5
         self.angle = 90
         self.moving = 0
         self.rotating = 0
         self.recharge = 0
 
-    # ---- Drawing ----
-
-   
+    #Jandre - Restructured function, draws the yellow circle body and calculates the green turret line
     def draw(self):
-        """Draw the shooter body and turret."""
-        # Body - yellow filled circle
+        #Body: yellow filled circle
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.filledCircle(self.x, self.y, SHOOTER_RADIUS)
 
-        # Body outline
+        #Body outline
         stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setPenRadius(0.002)
         stddraw.circle(self.x, self.y, SHOOTER_RADIUS)
 
-        # Turret - green line from centre to tip
+        #Turret: green line from middle to tip
         tip_x, tip_y = self.get_turret_tip()
         stddraw.setPenColor(stddraw.color.GREEN)
         stddraw.setPenRadius(0.005)

@@ -1,7 +1,20 @@
 """
 enemy.py - Individual enemy in the invasion grid.
 Each enemy has a colour, score value, and alive/dead state.
-Author: [Your Name]
+
+This class acts as a subclass of GameObject.
+
+It accounts for the individual enemy behaviour:
+ - get_base_x()
+ - get_base_y()
+ - get_score()
+ - is_alive()
+ - destroy()
+ - set_position()
+ - draw()
+
+Author: Jandre
+
 """
 
 import stddraw  # type: ignore
@@ -10,60 +23,48 @@ from constants import ENEMY_RADIUS
 
 
 class Enemy(GameObject):
-    """A single alien enemy."""
 
-    # Author: [Your Name]
+    #Jandre - Created function, sets up the enemy with its starting grid pos, color, and points
     def __init__(self, base_x: float, base_y: float, color, score_value: int):
-        """Create an enemy at grid position (base_x, base_y).
-        color     -- stddraw colour for this enemy
-        score_value -- points awarded when destroyed
-        """
         super().__init__(base_x, base_y)
-        self._base_x = base_x
-        self._base_y = base_y
-        self._color = color
-        self._score = score_value
-        self._alive = True
+        self.base_x = base_x
+        self.base_y = base_y
+        self.color = color
+        self.score = score_value
+        self.alive = True
 
-    # Author: [Your Name]
+    #Jandre - Created function to return the original x grid pos
     def get_base_x(self) -> float:
-        """Return the original grid x position."""
-        return self._base_x
+        return self.base_x
 
-    # Author: Rupert van Vuuren
+    #Jandre - Created function, returns the original grid y position.
     def get_base_y(self) -> float:
-        """Return the original grid y position."""
-        return self._base_y
+        return self.base_y
 
-    # Author: [Your Name]
+    #Jandre - Created function, tells the game how many points this alien is worth when shot
     def get_score(self) -> int:
-        """Return the score awarded for destroying this enemy."""
-        return self._score
+        return self.score
 
-    # Author: [Your Name]
+    #Jandre - Created function, returns true if enemy is still alive
     def is_alive(self) -> bool:
-        """Return True if the enemy has not been destroyed."""
-        return self._alive
+        return self.alive
 
-    # Author: [Your Name]
+    #Jandre - Created function. took me a bit to figure out why dead aliens were still drawing, fixed it by setting alive to false here instead of trying to delete the object
     def destroy(self):
-        """Mark this enemy as destroyed."""
-        self._alive = False
+        self.alive = False
 
-    # Author: [Your Name]
+    #Jandre - Edited function, enemy formation uses this to shift the whole grid down and sideways
     def set_position(self, x: float, y: float):
-        """Update actual screen position (called by EnemyFormation)."""
         self.x = x
         self.y = y
 
-    # Author: [Your Name]
+    #Jandre - Created function, draws the alien face.
     def draw(self):
-        """Draw the enemy as a coloured circle with simple alien face."""
-        if not self._alive:
+        if not self.alive:
             return
 
-        # Body - filled circle in the enemy's colour
-        stddraw.setPenColor(self._color)
+        # Body - filled circle in the enemy colour
+        stddraw.setPenColor(self.color)
         stddraw.filledCircle(self.x, self.y, ENEMY_RADIUS)
 
         # Outline
