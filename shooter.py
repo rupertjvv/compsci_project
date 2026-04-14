@@ -120,18 +120,19 @@ class Shooter(GameObject):
         self.recharge = 0
 
     #Jandre - Restructured function, draws the yellow circle body and calculates the green turret line
+    #Rupert - Updated colours, changed outline to gray and turret to cyan to fit the game theme
     def draw(self):
         #Body: yellow filled circle
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.filledCircle(self.x, self.y, SHOOTER_RADIUS)
 
-        #Body outline
-        stddraw.setPenColor(stddraw.color.WHITE)
+        #Body outline, changed to gray so it doesnt look as harsh against the navy background
+        stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setPenRadius(0.002)
         stddraw.circle(self.x, self.y, SHOOTER_RADIUS)
 
-        #Turret: green line from middle to tip
+        #Turret: changed from green to cyan to match the colour scheme better
         tip_x, tip_y = self.get_turret_tip()
-        stddraw.setPenColor(stddraw.color.GREEN)
+        stddraw.setPenColor(stddraw.color.CYAN)
         stddraw.setPenRadius(0.005)
         stddraw.line(self.x, self.y, tip_x, tip_y)

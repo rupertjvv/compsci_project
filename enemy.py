@@ -59,29 +59,32 @@ class Enemy(GameObject):
         self.y = y
 
     #Jandre - Created function, draws the alien face.
+    #Rupert - Updated face, removed white ring outline, added pupils to eyes and made mouth look more menacing
     def draw(self):
         if not self.alive:
             return
 
-        # Body - filled circle in the enemy colour
+        # body circle in the enemys colour, no outline ring it looked to clean
         stddraw.setPenColor(self.color)
         stddraw.filledCircle(self.x, self.y, ENEMY_RADIUS)
 
-        # Outline
-        stddraw.setPenColor(stddraw.color.WHITE)
-        stddraw.setPenRadius(0.002)
-        stddraw.circle(self.x, self.y, ENEMY_RADIUS)
-
-        # Eyes - two small white dots
+        # eyes - white outer circle then dark pupil on top
         eye_dx = ENEMY_RADIUS * 0.35
         eye_dy = ENEMY_RADIUS * 0.15
-        eye_r = ENEMY_RADIUS * 0.15
+        eye_r = ENEMY_RADIUS * 0.18
+        pupil_r = ENEMY_RADIUS * 0.09
+
+        stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.filledCircle(self.x - eye_dx, self.y + eye_dy, eye_r)
         stddraw.filledCircle(self.x + eye_dx, self.y + eye_dy, eye_r)
 
-        # Mouth - small line
-        mouth_w = ENEMY_RADIUS * 0.3
-        mouth_y = self.y - ENEMY_RADIUS * 0.3
+        stddraw.setPenColor(stddraw.color.BLACK)
+        stddraw.filledCircle(self.x - eye_dx, self.y + eye_dy, pupil_r)
+        stddraw.filledCircle(self.x + eye_dx, self.y + eye_dy, pupil_r)
+
+        # mouth - two angled lines meeting in the middle, looks more menacing than a straight line
+        mouth_y = self.y - ENEMY_RADIUS * 0.25
+        stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setPenRadius(0.002)
-        stddraw.line(self.x - mouth_w, mouth_y,
-                     self.x + mouth_w, mouth_y)
+        stddraw.line(self.x - ENEMY_RADIUS * 0.3, mouth_y + ENEMY_RADIUS * 0.12, self.x - ENEMY_RADIUS * 0.05, mouth_y)
+        stddraw.line(self.x + ENEMY_RADIUS * 0.05, mouth_y, self.x + ENEMY_RADIUS * 0.3, mouth_y + ENEMY_RADIUS * 0.12)

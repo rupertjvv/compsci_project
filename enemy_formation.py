@@ -1,7 +1,15 @@
 """
-enemy_formation.py - Manages the grid of enemies as a coordinated formation.
-Handles movement, descent, collision detection, and bomb dropping.
-Author: [Your Name]
+enemy_formation.py - Manages the grid of enemies as a group.
+
+It manages the formation by:
+
+ - Building enemy grid
+ - moving and descending the formation
+ - Checking for missile and shooter collisions
+ - dropping bombs
+
+Author: Rupert
+
 """
 
 import math
@@ -18,167 +26,195 @@ from constants import (ENEMY_ROWS, ENEMY_COLS, ENEMY_RADIUS,
 
 
 class EnemyFormation:
-    """A formation of enemies that moves together across the screen."""
 
-    # Author: [Your Name]
-    def __init__(self, level: int):
-        """Create a grid of enemies. Higher levels move faster."""
-        self._enemies = []
-        self._offset_x = 0.0       # horizontal shift from starting positions
-        self._offset_y = 0.0       # vertical shift (negative = downward)
-        self._direction = 1        # 1 = moving right, -1 = moving left
-        self._base_speed = ENEMY_SPEED_X * (1 + (level - 1) * 0.15)
-        self._speed = self._base_speed
-        self._bomb_chance = BOMB_CHANCE * (1 + (level - 1) * 0.10)
+    # Rupert - Created function, builds the enemy grid, sets speed based on the level (higher levels become hareder)
+    def __init__(self, level):
+        self.enemies = []
+        self.offset_x = 0.0       # how far formation has shifted horizontally
+        self.offset_y = 0.0       # how far formation has dropped down
+        self.direction = 1        # 1 = moving right, -1 = moving left
+        self.base_speed = ENEMY_SPEED_X * (1 + (level - 1) * 0.15)
+        self.speed = self.base_speed
+        self.bomb_chance = BOMB_CHANCE * (1 + (level - 1) * 0.10) # bombs get dropped more frequently each level
 
-        # Build the enemy grid: rows x columns
+        # build the enemy grid row by row
         for row in range(ENEMY_ROWS):
             for col in range(ENEMY_COLS):
                 x = ENEMY_START_X + col * ENEMY_SPACING_X
                 y = ENEMY_START_Y - row * ENEMY_SPACING_Y
 
-                # Assign colour and score based on row
+                # top row is violet and worth the most, bottom rows worth less
+                # Rupert - Updated alien colours to violet, cyan and light blue to look more space-like and aesthetic
                 if row == 0:
-                    enemy_color = stddraw.color.RED
+                    enemy_color = stddraw.color.VIOLET
                     score = SCORE_TOP_ROW
                 elif row == 1:
-                    enemy_color = stddraw.color.ORANGE
+                    enemy_color = stddraw.color.CYAN
                     score = SCORE_MID_ROW
                 else:
-                    enemy_color = stddraw.color.CYAN
+                    enemy_color = stddraw.color.BOOK_LIGHT_BLUE
                     score = SCORE_BOT_ROW
 
-                self._enemies.append(Enemy(x, y, enemy_color, score))
+                new_enemy = Enemy(x, y, enemy_color, score)
+                self.enemies.append(new_enemy)
 
-    # Author: [Your Name]
+    # Rupert - Created function, moves formation sideways and drops as it hits the wall
     def update(self):
-        """Move the formation horizontally, descend at screen edges."""
-        # Count alive enemies to scale speed
+        # count how many enemies are still alive
         alive_count = 0
-        total = len(self._enemies)
-        for enemy in self._enemies:
-            if enemy.is_alive():
-                alive_count += 1
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
+                alive_count = alive_count + 1
 
-        # Speed up as fewer enemies remain (classic Space Invaders feel)
+        """
+        Rupert - Speed scaling
+        - As enemies are hit the formation speeds up to increase difficulty
+        - remaining is a fraction ie. 0.5 means half the enemies are still alive
+        - speed_increase grows as remaining enemies decreases
+        - This is added to base speed to keep on increasing speed
+        """
         if alive_count > 0:
-            density = alive_count / total
-            speed_mult = 1.0 + (1.0 - density) * 0.8
-            self._speed = self._base_speed * speed_mult
+            remaining = alive_count / len(self.enemies)
+            speed_increase = (1.0 - remaining) * 0.8
+            self.speed = self.base_speed + self.base_speed * speed_increase
 
-        # Calculate where formation would be after moving
-        next_offset_x = self._offset_x + self._direction * self._speed
+        # figure out where the formation would be after moving
+        next_offset_x = self.offset_x + self.direction * self.speed
 
-        # Check if any alive enemy would go past a screen edge
+        """
+        Rupert - Wall collision test
+        - We calculate where each enemy would be ie. next_x and check that first.
+        - The screen goes from x = 0.0 (left edge) to x = 1.0 (right edge)
+        - Since the enemies have a radius, we add/subtract the ENEMY_radius s.t the edge 
+            stays on the screen, not just the centre
+        - If any alive enemy is out of bounds:
+          - We flip the direction 
+          - drop the whole formation by ENEMY_DESCENT
+          - DO NOT MOVE horizontally
+        - If no enemy would go out of bounds
+         - Move formation horizontally
+       
+        """
         hit_wall = False
-        for enemy in self._enemies:
-            if not enemy.is_alive():
-                continue
-            next_x = enemy.get_base_x() + next_offset_x
-            if next_x + ENEMY_RADIUS > 1.0:
-                hit_wall = True
-                break
-            if next_x - ENEMY_RADIUS < 0.0:
-                hit_wall = True
-                break
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
+                next_x = enemy.get_base_x() + next_offset_x
+                if next_x + ENEMY_RADIUS > 1.0:
+                    hit_wall = True
+                if next_x - ENEMY_RADIUS < 0.0:
+                    hit_wall = True
 
-        if hit_wall:
-            # Reverse direction and descend one step
-            self._direction = self._direction * -1
-            self._offset_y -= ENEMY_DESCENT
+        if hit_wall == True:
+            # flip direction and drop down one step
+            self.direction = self.direction * -1
+            self.offset_y = self.offset_y - ENEMY_DESCENT
         else:
-            # Normal horizontal movement
-            self._offset_x = next_offset_x
+            # no wall hit, so apply the horizontal move
+            self.offset_x = next_offset_x
 
-        # Update every enemy's actual screen position
-        for enemy in self._enemies:
-            enemy.set_position(
-                enemy.get_base_x() + self._offset_x,
-                enemy.get_base_y() + self._offset_y
-            )
+        """
+        Rupert - Position update
+        - We store the enemy base positions: (base_x, base_y)
+        - We track  how far the  formation has shifted using offset_x and offset_y
+        - therefore the actual screen position is just base + offset for every enemy
+        - therefore we only need to update two numbers to move the entire formation :)
+        """
+        for enemy in self.enemies:
+            new_x = enemy.get_base_x() + self.offset_x
+            new_y = enemy.get_base_y() + self.offset_y
+            enemy.set_position(new_x, new_y)
 
-    # Author: [Your Name]
+    # Rupert - Created function, draws all alive enemies in the formation
     def draw(self):
-        """Draw all alive enemies in the formation."""
-        for enemy in self._enemies:
+        for enemy in self.enemies:
             enemy.draw()
 
-    # ---- Collision Detection ----
-
-    # Author: [Your Name]
-    def check_missile_hit(self, missile) -> int:
-        """Check if a missile hits any alive enemy.
-        Returns the score value if a hit occurred, 0 otherwise.
-        The enemy is destroyed on hit.
+    # Rupert - Created function, checks if a missile hit any alive enemy and returns its score value
+    def check_missile_hit(self, missile):
         """
-        mx = missile.get_x()
-        my = missile.get_y()
-        for enemy in self._enemies:
-            if not enemy.is_alive():
-                continue
-            dx = mx - enemy.get_x()
-            dy = my - enemy.get_y()
-            dist = math.sqrt(dx * dx + dy * dy)
-            if dist < ENEMY_RADIUS + MISSILE_RADIUS:
-                enemy.destroy()
-                return enemy.get_score()
+        Rupert - Missile hit detection
+        - We use Pythagoras forthe straight-line distance between the
+          missile to enemy centre
+        - dx is the horizontal gap, dy is the vertical gap
+        - therefore distance = sqrt(dx^2 + dy^2)  - DIstance formula
+        - Ifdistance is smaller than the two radii added together, the circles
+          are overlapping so we count it as a hit
+        - We then destroy the enemy and return its score so game_state can add it up
+        - If no enemy was hit we return 0 so game_state knows nothing happened
+        """
+        missile_x = missile.get_x()
+        missile_y = missile.get_y()
+
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
+                horizontal_gap = missile_x - enemy.get_x()
+                vertical_gap = missile_y - enemy.get_y()
+                distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
+
+                hit = distance < ENEMY_RADIUS + MISSILE_RADIUS
+                if hit == True:
+                    enemy.destroy()
+                    return enemy.get_score()
+
+        # no enemy was hit
         return 0
 
-    # Author: [Your Name]
-    def all_dead(self) -> bool:
-        """Return True if every enemy has been destroyed."""
-        for enemy in self._enemies:
-            if enemy.is_alive():
+    # Rupert - Created function, returns true if every enemy in the formation is dead
+    def all_dead(self):
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
                 return False
         return True
 
-    # Author: [Your Name]
-    def reached_ground(self) -> bool:
-        """Return True if any alive enemy has reached ground level."""
-        for enemy in self._enemies:
-            if enemy.is_alive() and enemy.get_y() <= GROUND_LEVEL:
-                return True
+    # Rupert - Created function, returns true if any alive enemy has reached the ground
+    def reached_ground(self):
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
+                if enemy.get_y() <= GROUND_LEVEL:
+                    return True
         return False
 
-    # Author: [Your Name]
-    def touches_shooter(self, shooter) -> bool:
-        """Return True if any alive enemy overlaps with the shooter."""
+    # Rupert - Created function, returns true if any alive enemy is overlapping the shooter
+    def touches_shooter(self, shooter):
         sx = shooter.get_x()
         sy = shooter.get_y()
-        for enemy in self._enemies:
-            if not enemy.is_alive():
-                continue
-            dx = enemy.get_x() - sx
-            dy = enemy.get_y() - sy
-            dist = math.sqrt(dx * dx + dy * dy)
-            if dist < ENEMY_RADIUS + SHOOTER_RADIUS:
-                return True
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
+                dx = enemy.get_x() - sx
+                dy = enemy.get_y() - sy
+                dist = math.sqrt(dx * dx + dy * dy)
+                if dist < ENEMY_RADIUS + SHOOTER_RADIUS:
+                    return True
         return False
 
-    # ---- Bomb Dropping (Extension) ----
-
-    # Author: [Your Name]
-    def get_bombs(self) -> list:
-        """Randomly drop a bomb from a random alive enemy.
-        Returns a list of new Bomb objects (usually 0 or 1).
-        """
+    # Rupert - Created function, randomly picks an alive enemy to drop a bomb each frame
+    def get_bombs(self):
         bombs = []
 
-        # Collect all alive enemies
+        # collect all alive enemies into a list first
         alive = []
-        for enemy in self._enemies:
-            if enemy.is_alive():
+        for enemy in self.enemies:
+            if enemy.is_alive() == True:
                 alive.append(enemy)
 
+        # no enemies left so return empty
         if len(alive) == 0:
             return bombs
 
-        # Small random chance each frame to drop a bomb
-        if random.random() < self._bomb_chance:
+        """
+        Rupert - Bomb drop
+        - random.random() gives a num between 0.0 and 1.0 each frame
+        - If that number is below bomb_chance, a bomb drops this frame
+        - So a higher bomb_chance means bombs drop more often
+        - We then pick a random alive enemy by choosing a random index
+          from the alive list, so any enemy can be the one that fires
+        """
+        if random.random() < self.bomb_chance:
             idx = random.randint(0, len(alive) - 1)
             chosen = alive[idx]
-            bx = chosen.get_x()
-            by = chosen.get_y() - ENEMY_RADIUS
-            bombs.append(Bomb(bx, by))
+            bomb_x = chosen.get_x()
+            bomb_y = chosen.get_y() - ENEMY_RADIUS
+            new_bomb = Bomb(bomb_x, bomb_y)
+            bombs.append(new_bomb)
 
         return bombs
