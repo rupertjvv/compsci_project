@@ -23,7 +23,8 @@ from constants import MISSILE_SPEED, MISSILE_RADIUS
 
 class Missile(GameObject):
 
-    #Jandre - Created function, calculates velocitys and sets active state. Fixed the angle to be in radians instead of degrees, and added the speed constant to the velocity calculation
+    #Jandre - Created function, calculates velocitys and sets active state.
+    #Jandre - Fixed the angle to be in radians instead of degrees, and added the speed constant to the velocity calculation
     def __init__(self, x: float, y: float, angle: float):
         super().__init__(x, y)
         rad = math.radians(angle)
@@ -48,7 +49,8 @@ class Missile(GameObject):
     def deactivate(self):
         self._active = False
 
-    #Jandre - Created function, draws the missle as a white circle. Added missle radius constant to the circle drawing function
+    #Jandre - Created function, draws the missle as a white circle.
+    #Jandre - Added missle radius constant to the circle drawing function
     def draw(self):
         if not self.is_active():
             return

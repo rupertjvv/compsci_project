@@ -7,6 +7,9 @@ tuple documentation
 fun feuture make enemy randomly reapear (in enemy.py)?
 make bullets bounce of walls
 
+Found Audio files free at: https://kenney.nl/assets/category:Audio
+Specifically kenney.nl/assets/sci-fi-sounds
+used cloudconvert.com to convert OGG to WAV for std audio
 
 
 Authors

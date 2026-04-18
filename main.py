@@ -14,15 +14,14 @@ Controls:
   [H]     Help screen
   [X]     Quit
 
-Author: [Your Name]
+Author: Jandre
 """
 
 from game_state import GameState
 
 
-# Author: [Your Name]
+#Jandre - Created main function, start the game by creating a GameState object and calls its run method
 def main() -> None:
-    """Create and run the game."""
     game = GameState()
     game.run()
 

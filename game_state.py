@@ -17,12 +17,16 @@ Changes made: [Rupert]
  - help popup restyled to match the title screen
  - hud updated, score at top centre, level bottom left, lives as squares bottom right
 
+ Changes made: [Jandre]
+ - Fixed caps lock issue with input, now converts all input to lowercase
+
 """
 
 import math
 import random
 import sys
 import stddraw  # type: ignore
+import stdaudio  # type: ignore
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
@@ -112,9 +116,10 @@ class GameState:
             self.frame = self.frame + 1
 
     # Rupert - Created function, reads all pending key events and routes them to the right handler
+    #Jandre fixed capslock issue
     def handle_input(self):
         while stddraw.hasNextKeyTyped():
-            key = stddraw.nextKeyTyped()
+            key = stddraw.nextKeyTyped().lower()
 
             # quit works from any state
             if key == 'x':
@@ -167,6 +172,7 @@ class GameState:
                 tip_x, tip_y, angle = self.shooter.shoot()
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
+                #stdaudio.playFile("TurretLaser") not working yet
 
     # Rupert - Created function, resets everything and starts a fresh game from level 1
     def start_game(self):

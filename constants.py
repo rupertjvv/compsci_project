@@ -1,14 +1,14 @@
 """
-constants.py - Game configuration values for Cosmic Conquistadors.
-All adjustable game settings are defined here for easy tuning.
-Author: [Your Name]
+constants.py - Game config values for Cosmic Conquistadors
+All adjustable game settings are defined here for easy tuning and reference
+Author: Rupert and Jandre
 """
 
-# ---- Window Settings ----
+#Window Settings
 CANVAS_WIDTH = 700
 CANVAS_HEIGHT = 600
 
-# ---- Shooter Settings ----
+#Shooter Settings
 SHOOTER_Y = 0.08             # y position of shooter centre
 SHOOTER_RADIUS = 0.028       # body radius
 SHOOTER_SPEED = 0.012        # horizontal speed per frame
@@ -17,12 +17,12 @@ TURRET_ROTATE_SPEED = 2.5    # degrees of rotation per frame
 TURRET_MIN_ANGLE = 10        # minimum angle from horizontal (right)
 TURRET_MAX_ANGLE = 170       # maximum angle from horizontal (left)
 
-# ---- Missile Settings ----
+#Missile Settings
 MISSILE_SPEED = 0.016        # speed per frame
 MISSILE_RADIUS = 0.005       # drawing radius
 RECHARGE_FRAMES = 18         # frames between consecutive shots
 
-# ---- Enemy Settings ----
+#Enemy Settings
 ENEMY_ROWS = 3
 ENEMY_COLS = 5
 ENEMY_RADIUS = 0.024         # body radius
@@ -34,26 +34,26 @@ ENEMY_SPEED_X = 0.003        # base horizontal speed per frame
 ENEMY_DESCENT = 0.04         # how far enemies drop when hitting a wall
 GROUND_LEVEL = 0.05          # y below which enemies "reach ground"
 
-# ---- Bomb Settings (Extension: Enemy Counterattack) ----
+#Bomb Settings (Extension)
 BOMB_SPEED = 0.007           # downward speed per frame
 BOMB_RADIUS = 0.006          # drawing radius
 BOMB_CHANCE = 0.008          # probability per frame that a bomb is dropped
 
-# ---- Shield Settings (Extension: Shields) ----
+#Shield Settings (Extension)
 SHIELD_WIDTH = 0.09          # full width of shield rectangle
 SHIELD_HEIGHT = 0.035        # full height
 SHIELD_Y = 0.20              # y position of shield centres
 SHIELD_MAX_HP = 4            # hit points before destruction
 NUM_SHIELDS = 3              # number of shields
 
-# ---- Game Settings ----
+#Game Settings
 STARTING_LIVES = 3           # lives at the start
 GAME_OVER_DELAY = 120        # frames before auto-restart from game over
 LEVEL_UP_DELAY = 60          # frames showing "level complete" message
 FPS_DELAY = 30               # milliseconds per frame (~33 fps)
 NUM_STARS = 60               # background star count
 
-# ---- Score Values per Enemy Row ----
+#Score Values per Enemy Row
 SCORE_TOP_ROW = 30           # top row (hardest / furthest)
 SCORE_MID_ROW = 20           # middle row
 SCORE_BOT_ROW = 10           # bottom row (closest / easiest)
