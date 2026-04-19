@@ -67,9 +67,8 @@ class GameState:
         self.show_help = False
         self.frame = 0
         self.menu_music_playing = False
-        # ===== STAR SCROLLING ANIMATION =====
+        # Jandre - offset used to scroll stars across the screen each frame
         self.star_scroll_offset = 0.0
-        # ===== END STAR SCROLLING ANIMATION =====
 
     # Rupert - Created function, generates random star positions for the background
     def create_stars(self):
@@ -99,15 +98,13 @@ class GameState:
         while True:
             self.handle_input()
 
-            # ===== STAR SCROLLING ANIMATION =====
-            # Update star scrolling animation on title and help screens
+            # Jandre - advance the scroll offset on title and help screens, reset it during gameplay
             if self.state == "title" or (self.state == "playing" and self.show_help == True):
-                self.star_scroll_offset += 0.001  # Control speed with this value
+                self.star_scroll_offset += 0.001
                 if self.star_scroll_offset >= 1.0:
                     self.star_scroll_offset = 0.0
             else:
-                self.star_scroll_offset = 0.0  # Reset when not on title/help
-            # ===== END STAR SCROLLING ANIMATION =====
+                self.star_scroll_offset = 0.0
 
             # Manage main menu music
             if self.state == "title" or (self.state == "playing" and self.show_help == True):
@@ -389,13 +386,10 @@ class GameState:
             y = star[1]
             brightness = star[2]
             
-            # ===== STAR SCROLLING ANIMATION =====
-            # Apply scrolling animation
+            # Jandre - shift each star left by the offset and wrap it around when it goes off screen
             scrolled_x = x - self.star_scroll_offset
-            # Wrap around when star goes off screen to the left
             if scrolled_x < 0:
                 scrolled_x += 1.0
-            # ===== END STAR SCROLLING ANIMATION =====
             
             # brightest stars are white, medium ones get a cyan tint, dimmer ones turn gray
             if brightness > 0.85:
@@ -490,7 +484,7 @@ class GameState:
         stddraw.rectangle(0.12, 0.34, 0.76, 0.14)
 
         # controls text inside the box, kept small and gray
-        # Rupert - added W to stop aiming and S to stop moving so players know all movement controls
+        # Rupert - added W to stop aiming and S to stop moving so players know all movement controls (note the stop_moving() function was implemeted by Jandre)
         stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.45, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
@@ -556,7 +550,7 @@ class GameState:
         stddraw.line(0.28, 0.65, 0.72, 0.65)
 
         # controls listed the same way as the title screen
-        # Rupert - added S to stop moving and W to stop aiming so all controls are shown
+        # Rupert - added W to stop aiming and S to stop moving so players know all movement controls (note the stop_moving() function was implemeted by Jandre)
         stddraw.setPenColor(stddraw.color.LIGHT_GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.59, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
