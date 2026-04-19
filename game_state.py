@@ -26,7 +26,7 @@ import math
 import random
 import sys
 import stddraw  # type: ignore
-import winsound
+#import winsound
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
@@ -112,11 +112,11 @@ class GameState:
             # Manage main menu music
             if self.state == "title" or (self.state == "playing" and self.show_help == True):
                 if not self.menu_music_playing:
-                    winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
+                    #winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
                     self.menu_music_playing = True
             else:
                 if self.menu_music_playing:
-                    winsound.PlaySound(None, winsound.SND_ASYNC)
+                    #winsound.PlaySound(None, winsound.SND_ASYNC)
                     self.menu_music_playing = False
 
             if self.state == "title":
@@ -182,6 +182,8 @@ class GameState:
             self.shooter.move_left()
         elif key == 'd':
             self.shooter.move_right()
+        elif key == 's':
+            self.shooter.stop_moving()
         # turret rotation
         elif key == 'q':
             self.shooter.rotate_left()
@@ -196,7 +198,7 @@ class GameState:
                 tip_x, tip_y, angle = self.shooter.shoot()
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
-                winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                #winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
 
     # Rupert - Created function, resets everything and starts a new game from level 1
@@ -204,7 +206,7 @@ class GameState:
     def start_game(self):
         # Stop main menu music
         if self.menu_music_playing:
-            winsound.PlaySound(None, winsound.SND_ASYNC)
+            #winsound.PlaySound(None, winsound.SND_ASYNC)
             self.menu_music_playing = False
         
         self.state = "playing"
@@ -287,7 +289,7 @@ class GameState:
                 if hit_score > 0:
                     self.score = self.score + hit_score
                     missile.deactivate()
-                    winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    #winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
         """
         Rupert - Shield collision
@@ -338,19 +340,19 @@ class GameState:
                 vertical_gap = bomb.get_y() - self.shooter.get_y()
                 distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
                 if distance < SHOOTER_RADIUS + BOMB_RADIUS:
-                    if self.lives > 1:
-                        winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-                    else:
-                        winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    #if self.lives > 1:
+                        #winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    #else:
+                        #winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
                     self.lose_life()
                     return
 
         # enemy touches shooter
         if self.enemies.touches_shooter(self.shooter) == True:
-            if self.lives > 1:
-                winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-            else:
-                winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            #if self.lives > 1:
+                #winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            #else:
+                #winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             self.game_over()
             return
 
@@ -363,7 +365,7 @@ class GameState:
         if self.enemies.all_dead() == True:
             self.state = "level_up"
             self.level_up_timer = LEVEL_UP_DELAY
-            winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            #winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
     # Rupert - Created function, counts down the level up timer before advancing
     def update_level_up(self):
@@ -488,11 +490,11 @@ class GameState:
         stddraw.rectangle(0.12, 0.34, 0.76, 0.14)
 
         # controls text inside the box, kept small and gray
-        # Rupert - added W to stop aiming so players know they can hold a fixed angle
+        # Rupert - added W to stop aiming and S to stop moving so players know all movement controls
         stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.45, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
-        stddraw.text(0.5, 0.39, "STOP AIM  W       H  FOR HELP       X  TO QUIT")
+        stddraw.text(0.5, 0.39, "STOP MOVE  S      STOP AIM  W      H  FOR HELP      X  TO QUIT")
 
         # prompt fades between yellow and orange to match the title colour scheme
         if self.frame % 50 < 30:
@@ -554,11 +556,11 @@ class GameState:
         stddraw.line(0.28, 0.65, 0.72, 0.65)
 
         # controls listed the same way as the title screen
-        # Rupert - added W to stop aiming so it matches the title screen and players know about it
+        # Rupert - added S to stop moving and W to stop aiming so all controls are shown
         stddraw.setPenColor(stddraw.color.LIGHT_GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.59, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
-        stddraw.text(0.5, 0.53, "STOP AIM  W                        X  TO QUIT")
+        stddraw.text(0.5, 0.53, "STOP MOVE  S      STOP AIM  W      X  TO QUIT")
 
         # score values coloured matching the corresponding alien to the score itself
         stddraw.setFontSize(12)
