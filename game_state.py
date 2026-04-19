@@ -109,11 +109,11 @@ class GameState:
             # Manage main menu music
             if self.state == "title" or (self.state == "playing" and self.show_help == True):
                 if not self.menu_music_playing:
-                    #winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
+                    winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
                     self.menu_music_playing = True
             else:
                 if self.menu_music_playing:
-                    #winsound.PlaySound(None, winsound.SND_ASYNC)
+                    winsound.PlaySound(None, winsound.SND_ASYNC)
                     self.menu_music_playing = False
 
             if self.state == "title":
@@ -195,7 +195,7 @@ class GameState:
                 tip_x, tip_y, angle = self.shooter.shoot()
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
-                #winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
 
     # Rupert - Created function, resets everything and starts a new game from level 1
@@ -203,7 +203,7 @@ class GameState:
     def start_game(self):
         # Stop main menu music
         if self.menu_music_playing:
-            #winsound.PlaySound(None, winsound.SND_ASYNC)
+            winsound.PlaySound(None, winsound.SND_ASYNC)
             self.menu_music_playing = False
         
         self.state = "playing"
@@ -286,7 +286,7 @@ class GameState:
                 if hit_score > 0:
                     self.score = self.score + hit_score
                     missile.deactivate()
-                    winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    #winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
         """
         Rupert - Shield collision
@@ -337,19 +337,19 @@ class GameState:
                 vertical_gap = bomb.get_y() - self.shooter.get_y()
                 distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
                 if distance < SHOOTER_RADIUS + BOMB_RADIUS:
-                    #if self.lives > 1:
-                        #winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-                    #else:
-                        #winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    if self.lives > 1:
+                        winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    else:
+                        winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
                     self.lose_life()
                     return
 
         # enemy touches shooter
         if self.enemies.touches_shooter(self.shooter) == True:
-            #if self.lives > 1:
-                #winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-            #else:
-                #winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            if self.lives > 1:
+                winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            else:
+                winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             self.game_over()
             return
 
@@ -362,7 +362,7 @@ class GameState:
         if self.enemies.all_dead() == True:
             self.state = "level_up"
             self.level_up_timer = LEVEL_UP_DELAY
-            #winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
     # Rupert - Created function, counts down the level up timer before advancing
     def update_level_up(self):
