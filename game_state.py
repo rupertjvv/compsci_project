@@ -26,7 +26,7 @@ import math
 import random
 import sys
 import stddraw  # type: ignore
-#import winsound
+import winsound
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
@@ -289,7 +289,7 @@ class GameState:
                 if hit_score > 0:
                     self.score = self.score + hit_score
                     missile.deactivate()
-                    #winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
         """
         Rupert - Shield collision
