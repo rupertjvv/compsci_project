@@ -1,16 +1,15 @@
 """
+shields.py - Bunker shields that protect the shooter from enemy bombs.
+Each shield has hit points and changes colour as it takes damage until destroyed.
 
 This class acts as a subclass of GameObject.
 
 It accounts for shield behaviour:
- - hp (hit points)
  - hit()
  - is_destroyed()
  - get_hp()
  - check_hit()
  - draw()
-
-There is also an extended feature: Shields take damage when hit
 
 Author: Rupert
 

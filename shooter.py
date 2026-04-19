@@ -7,7 +7,6 @@ This class acts as a subclass of GameObject.
 It accounts for the player's turret behaviour:
  - move_left()
  - move_right()
- - stop_moving()
  - rotate_left()
  - rotate_right()
  - stop_rotating()
@@ -50,11 +49,7 @@ class Shooter(GameObject):
     def move_right(self):
         self.moving = 1
 
-    #Jandre - Created function, stops horizontal movement
-    def stop_moving(self):
-        self.moving = 0
-
-    #Jandre - Created function, sets rotating state to counter-clockwise
+#Jandre - Created function, sets rotating state to counter-clockwise
     def rotate_left(self):
         self.rotating = 1
 

@@ -15,7 +15,7 @@ Changes made: [Rupert]
  - alien colours changed to violet, cyan and blue
  - shield colours updated to yellow, orange and dark red
  - help popup restyled to match the title screen
- - hud updated, score at top centre, level bottom left, lives as squares bottom right
+ - hud updated, score top left, high score top right, level bottom left, lives as squares bottom right
 
  Changes made: [Jandre]
  - Fixed caps lock issue with input, now converts all input to lowercase
@@ -39,7 +39,7 @@ from constants import (CANVAS_WIDTH, CANVAS_HEIGHT, FPS_DELAY,
 
 class GameState:
 
-    # Rupert - Created function, sets up the canvas and initialises all game state variables
+    # Rupert - Created function, canvas setup, initialises game state variables
     # Jandre - Added menu music state variable to manage looping main menu music
     def __init__(self):
         stddraw.setCanvasSize(CANVAS_WIDTH, CANVAS_HEIGHT)
@@ -53,7 +53,7 @@ class GameState:
         self.lives = STARTING_LIVES
         self.level = 1
 
-        # game objects
+        # Objects for game state
         self.shooter = Shooter()
         self.enemies = EnemyFormation(1)
         self.missiles = []
@@ -64,11 +64,10 @@ class GameState:
         self.stars = self.create_stars()
         self.game_over_timer = 0
         self.level_up_timer = 0
-        self.player_won = False
         self.show_help = False
         self.frame = 0
         self.menu_music_playing = False
-        # ===== STAR SCROLLING ANIMATION ===== 
+        # ===== STAR SCROLLING ANIMATION =====
         self.star_scroll_offset = 0.0
         # ===== END STAR SCROLLING ANIMATION =====
 
@@ -78,7 +77,7 @@ class GameState:
         for i in range(NUM_STARS):
             x = random.random()
             y = random.random() * 0.6 + 0.35    # keep stars in upper part of screen
-            brightness = random.random()          # used for visual variety
+            brightness = random.random()          # This is done for variety
             new_star = (x, y, brightness)
             stars.append(new_star)
         return stars
@@ -142,13 +141,13 @@ class GameState:
             stddraw.show(FPS_DELAY)
             self.frame = self.frame + 1
 
-    # Rupert - Created function, reads all pending key events and routes them to the right handler
+    # Rupert - Created function, reads the pending key strokes and decides what to do based on current game state
     #Jandre fixed capslock issue
     def handle_input(self):
         while stddraw.hasNextKeyTyped():
             key = stddraw.nextKeyTyped().lower()
 
-            # quit works from any state
+            # quit needs to work from any state
             if key == 'x':
                 sys.exit()
 
@@ -156,7 +155,7 @@ class GameState:
                 self.handle_title_input(key)
             elif self.state == "playing":
                 self.handle_playing_input(key)
-            # level_up and game_over ignore input, they are auto-timed
+            # level_up and game_over ignore input, since they have their own timing
 
     # Rupert - Created function, handles key presses on the title screen
     def handle_title_input(self, key):
@@ -183,9 +182,6 @@ class GameState:
             self.shooter.move_left()
         elif key == 'd':
             self.shooter.move_right()
-        elif key == 's':
-            self.shooter.stop_moving()
-
         # turret rotation
         elif key == 'q':
             self.shooter.rotate_left()
@@ -202,7 +198,8 @@ class GameState:
                 self.missiles.append(new_missile)
                 winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
-    # Rupert - Created function, resets everything and starts a fresh game from level 1
+
+    # Rupert - Created function, resets everything and starts a new game from level 1
     #Jandre - added main menu music stop
     def start_game(self):
         # Stop main menu music
@@ -221,7 +218,7 @@ class GameState:
         self.shields = self.create_shields()
         self.show_help = False
 
-    # Rupert - Created function, bumps the level and resets enemies, projectiles and shields
+    # Rupert - Created function, increases level and resets the enemies , projectiles and shields
     def next_level(self):
         self.level = self.level + 1
         self.enemies = EnemyFormation(self.level)
@@ -235,17 +232,18 @@ class GameState:
     def lose_life(self):
         self.lives = self.lives - 1
         if self.lives <= 0:
-            self.game_over(False)
+            self.game_over()
         else:
             # keep going with remaining lives
             self.shooter.reset_position()
             self.missiles = []
             self.bombs = []
 
-    # Rupert - Created function, switches to game over state and updates the high score
-    def game_over(self, player_won):
+    # Rupert - Created function, switches to game over state
+    # Rupert - added updating high score
+
+    def game_over(self):
         self.state = "game_over"
-        self.player_won = player_won
         self.game_over_timer = GAME_OVER_DELAY
         # update high score if beaten
         if self.score > self.high_score:
@@ -254,7 +252,7 @@ class GameState:
     # Rupert - Created function, updates all game objects and checks every type of collision
     #Jandre - added sound effect for when an enemy is hit by a missile.    
     def update_playing(self):
-        # update positions
+        # update pos
         self.shooter.update()
         self.enemies.update()
 
@@ -263,14 +261,14 @@ class GameState:
         for bomb in self.bombs:
             bomb.update()
 
-        # remove missiles that have gone off screen
+        # removes missiles that have gone off screen
         active_missiles = []
         for missile in self.missiles:
             if missile.is_active() == True:
                 active_missiles.append(missile)
         self.missiles = active_missiles
 
-        # remove bombs that have gone off screen
+        # removes bombs that have gone off screen
         active_bombs = []
         for bomb in self.bombs:
             if bomb.is_active() == True:
@@ -289,7 +287,7 @@ class GameState:
                 if hit_score > 0:
                     self.score = self.score + hit_score
                     missile.deactivate()
-                    #winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
         """
         Rupert - Shield collision
@@ -297,7 +295,7 @@ class GameState:
         - For each intact shield we check every active missile and bomb against it
         - If a projectile centre lands inside the shield it gets deactivated and
           the shield loses one hit point
-        - We clean up deactivated projectiles after so the lists stay tidy
+        - We clean up deactivated projectiles after so the lists stay neat and tidy :)
         """
         for shield in self.shields:
             if shield.is_destroyed() == False:
@@ -329,8 +327,9 @@ class GameState:
         Rupert - Bomb hits shooter
         - We use Pythagoras to get the straight-line distance between the bomb
           and shooter centres
-        - If that distance is less than the two radii added together they are overlapping
+        - If that distance is less than the two radiusses added together they are overlapping
         - We call lose_life() and return immediately so we stop checking that frame
+
         Jandre - added sound effects for when the shooter is hit by a bomb or levelup. Changed to play turret destroy sound if player has lives left and game over sound if they lose their last life
         """
         for bomb in self.bombs:
@@ -339,7 +338,6 @@ class GameState:
                 vertical_gap = bomb.get_y() - self.shooter.get_y()
                 distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
                 if distance < SHOOTER_RADIUS + BOMB_RADIUS:
-                    #sound sfx
                     if self.lives > 1:
                         winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
                     else:
@@ -349,20 +347,19 @@ class GameState:
 
         # enemy touches shooter
         if self.enemies.touches_shooter(self.shooter) == True:
-            #sound sfx
             if self.lives > 1:
                 winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             else:
                 winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-            self.game_over(False)
+            self.game_over()
             return
 
         # enemy reaches the ground
         if self.enemies.reached_ground() == True:
-            self.game_over(False)
+            self.game_over()
             return
 
-        # all enemies dead, move to next level
+        # all enemies dead, advance to next level
         if self.enemies.all_dead() == True:
             self.state = "level_up"
             self.level_up_timer = LEVEL_UP_DELAY
@@ -375,13 +372,14 @@ class GameState:
             self.next_level()
 
     # Rupert - Created function, counts down the game over timer then returns to title
+    # Rupert - Fixed to call start_game() directly so the game auto-restarts without needing player input
     def update_game_over(self):
         self.game_over_timer = self.game_over_timer - 1
         if self.game_over_timer <= 0:
-            self.state = "title"
+            self.start_game()
 
     # Rupert - Created function, draws all background stars with different sizes and colours based on brightness
-    # Rupert - Updated to add 4 brightness tiers and cyan tinted stars to make the background look more like space
+    # Rupert - Updated to add 4 brightness levels and some tinted stars to make the background look more "space like"
     # Jandre - Added animated scrolling effect for main menu
     def draw_stars(self):
         for star in self.stars:
@@ -397,7 +395,7 @@ class GameState:
                 scrolled_x += 1.0
             # ===== END STAR SCROLLING ANIMATION =====
             
-            # brightest stars are white, medium ones get a cyan tint, dimmer ones are gray
+            # brightest stars are white, medium ones get a cyan tint, dimmer ones turn gray
             if brightness > 0.85:
                 stddraw.setPenColor(stddraw.color.WHITE)
                 stddraw.setPenRadius(0.002)
@@ -414,12 +412,19 @@ class GameState:
 
     # Rupert - Created function, draws score at top centre and level and lives at the bottom
     # Rupert - Updated layout, score top centre, level bottom left, lives as small yellow squares bottom right
+    # Rupert - High score added to top right of screen to show the player his/her best run during the session
+
     def draw_hud(self):
 
-        # score at top centre, enemies start at 0.85 so 0.96 is safe and wont overlap
+        # score at top left, enemies start at 0.85 so 0.96 is safe and wont overlap
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(20)
-        stddraw.text(0.5, 0.962, "SCORE  " + str(self.score))
+        stddraw.text(0.16, 0.962, "SCORE  " + str(self.score))
+
+        # high score at top right in yellow to match the score display
+        stddraw.setPenColor(stddraw.color.YELLOW)
+        stddraw.setFontSize(20)
+        stddraw.text(0.84, 0.962, "HIGH SCORE  " + str(self.high_score))
 
         # level bottom left
         stddraw.setPenColor(stddraw.color.WHITE)
@@ -427,35 +432,35 @@ class GameState:
         stddraw.text(0.08, 0.02, "LEVEL  " + str(self.level))
 
         # lives label bottom right
-        stddraw.setPenColor(stddraw.color.LIGHT_GRAY)
+        stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setFontSize(13)
         stddraw.text(0.78, 0.02, "LIVES")
 
-        # draw each life as a small yellow square instead of a circle
+        # Rupert - draw each life as a small yellow square instead of a circle (updated)
         for i in range(self.lives):
             life_x = 0.86 + i * 0.04
             stddraw.setPenColor(stddraw.color.YELLOW)
             stddraw.filledRectangle(life_x - 0.008, 0.010, 0.016, 0.016)
 
-    # Rupert - Created function, draws the title screen with controls and score guide
+    # Rupert - Created function, draws the title screen with controls
     # Rupert - Updated title screen visuals, new colours and layout
     def draw_title(self):
 
-        # changed from plain black to dark navy so it looks more like space
+        # changed from plain black to dark navy just for aesthetics
         stddraw.clear(stddraw.color.Color(5, 5, 20))
         self.draw_stars()
 
-        # draw COSMIC shadow first, shifted slightly so the real text looks raised
+        # Rupert - draw COSMIC shadow first, shifted slightly so the real text looks raised (updated)
         stddraw.setPenColor(stddraw.color.DARK_GRAY)
         stddraw.setFontSize(72)
         stddraw.text(0.503, 0.908, "COSMIC")
 
-        # now draw COSMIC on top in yellow - big and dominant like a proper game title
+        # Rupert - now draw COSMIC on top in yellow - big and dominant like a proper game title (updated)
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(72)
         stddraw.text(0.5, 0.91, "COSMIC")
 
-        # CONQUISTADORS much smaller underneath, like a subtitle
+        # Rupert - CONQUISTADORS much smaller underneath, like a subtitle (updated)
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.85, "C O N Q U I S T A D O R S")
@@ -483,10 +488,11 @@ class GameState:
         stddraw.rectangle(0.12, 0.34, 0.76, 0.14)
 
         # controls text inside the box, kept small and gray
+        # Rupert - added W to stop aiming so players know they can hold a fixed angle
         stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.45, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
-        stddraw.text(0.5, 0.39, "H  FOR HELP                        X  TO QUIT")
+        stddraw.text(0.5, 0.39, "STOP AIM  W       H  FOR HELP       X  TO QUIT")
 
         # prompt fades between yellow and orange to match the title colour scheme
         if self.frame % 50 < 30:
@@ -525,11 +531,10 @@ class GameState:
         # hud
         self.draw_hud()
 
-    # Rupert - Created function, draws a help overlay with the controls listed
-    # Rupert - Created function, draws help overlay during gameplay
-    # Rupert - Updated to match the title screen style
+    # Rupert - Created function, draws a help popup screen, lists controls
+    # Rupert - Updated to match the title screen style more (was too simple)
     def draw_help(self):
-        # dark navy background box to match the rest of the game
+        # dark navy background box to match the rest of the game (and title screen)
         stddraw.setPenColor(stddraw.color.Color(5, 5, 20))
         stddraw.filledRectangle(0.12, 0.22, 0.76, 0.52)
 
@@ -538,23 +543,24 @@ class GameState:
         stddraw.setPenRadius(0.001)
         stddraw.rectangle(0.12, 0.22, 0.76, 0.52)
 
-        # title in yellow to match the theme
+        # title in yellow to match theme
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(22)
         stddraw.text(0.5, 0.68, "CONTROLS")
 
-        # thin divider under the title
+        # thin divider (under title)
         stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setPenRadius(0.001)
         stddraw.line(0.28, 0.65, 0.72, 0.65)
 
         # controls listed the same way as the title screen
+        # Rupert - added W to stop aiming so it matches the title screen and players know about it
         stddraw.setPenColor(stddraw.color.LIGHT_GRAY)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.59, "MOVE  A / D       AIM  Q / E       SHOOT  SPACE")
-        stddraw.text(0.5, 0.53, "X  TO QUIT")
+        stddraw.text(0.5, 0.53, "STOP AIM  W                        X  TO QUIT")
 
-        # score values coloured to match the aliens
+        # score values coloured matching the corresponding alien to the score itself
         stddraw.setFontSize(12)
         stddraw.setPenColor(stddraw.color.VIOLET)
         stddraw.text(0.5, 0.45, "VIOLET  30 PTS")
@@ -563,12 +569,12 @@ class GameState:
         stddraw.setPenColor(stddraw.color.BOOK_LIGHT_BLUE)
         stddraw.text(0.5, 0.35, "BLUE  10 PTS")
 
-        # goal reminder
+        # goal reminder (kinda obvious but cool)
         stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setFontSize(12)
         stddraw.text(0.5, 0.28, "DESTROY ALL ENEMIES BEFORE THEY REACH THE GROUND!")
 
-        # resume prompt in yellow/orange to match the title screen start prompt
+        # resume prompt in yellow/ orange to match the overall aesthetic of the title screen and game
         if self.frame % 50 < 30:
             stddraw.setPenColor(stddraw.color.YELLOW)
         else:
@@ -576,16 +582,18 @@ class GameState:
         stddraw.setFontSize(13)
         stddraw.text(0.5, 0.25, "[  H  TO RESUME  ]")
 
-    # Rupert - Created function, draws the level complete message over the game scene
+    # Rupert - Created function, draws the level complete message over the current game screen/ session
     def draw_level_up_overlay(self):
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(30)
         stddraw.text(0.5, 0.5, "LEVEL " + str(self.level) + " COMPLETE!")
 
     # Rupert - Created function, draws the game over screen
-    # Rupert - Updated to be minimal and match the title screen aesthetic
+    # Rupert - Updated to be more minimal/clean looking
+    # Rupert - Updated to show game over screen with score and high score
     def draw_game_over(self):
-        # same navy background as the rest of the game
+
+        # signature navy colour scheme
         stddraw.clear(stddraw.color.Color(5, 5, 20))
         self.draw_stars()
 
@@ -599,12 +607,9 @@ class GameState:
         stddraw.setFontSize(58)
         stddraw.text(0.5, 0.61, "GAME OVER")
 
-        # thin divider line like the title screen
-        stddraw.setPenColor(stddraw.color.GRAY)
-        stddraw.setPenRadius(0.001)
-        stddraw.line(0.25, 0.57, 0.75, 0.57)
-
-        # just the score, kept small so it dosent clutter the screen
+        # Rupert - show score and high score on the game over screen
         stddraw.setPenColor(stddraw.color.GRAY)
         stddraw.setFontSize(14)
-        stddraw.text(0.5, 0.46, "SCORE  " + str(self.score))
+        stddraw.text(0.5, 0.49, "SCORE  " + str(self.score))
+        stddraw.setPenColor(stddraw.color.YELLOW)
+        stddraw.text(0.5, 0.43, "HIGH SCORE  " + str(self.high_score))

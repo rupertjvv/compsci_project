@@ -59,32 +59,38 @@ class Enemy(GameObject):
         self.y = y
 
     #Jandre - Created function, draws the alien face.
-    #Rupert - Updated face, removed white ring outline, added pupils to eyes and made mouth look more menacing
+    #Rupert - Updated to dark outline, 2 antennas on the head, black eyes and a a mouth
     def draw(self):
         if not self.alive:
             return
 
-        # body circle in the enemys colour, no outline ring it looked to clean
+        # black outline
+        stddraw.setPenColor(stddraw.color.BLACK)
+        stddraw.filledCircle(self.x, self.y, ENEMY_RADIUS * 1.12)
+
+        # body circle in enemy colours
         stddraw.setPenColor(self.color)
         stddraw.filledCircle(self.x, self.y, ENEMY_RADIUS)
 
-        # eyes - white outer circle then dark pupil on top
-        eye_dx = ENEMY_RADIUS * 0.35
-        eye_dy = ENEMY_RADIUS * 0.15
-        eye_r = ENEMY_RADIUS * 0.18
-        pupil_r = ENEMY_RADIUS * 0.09
-
+        """ 
+        
+        Rupert - 2 antennae angling outward from the top of the head
+        - We use the ENEMY_RADIUS constan as unit of measurement for the line
+        - The base starts near the centre (0.15 left or right) and (0.19 up)
+        - The tip ends at (0.45 left/right) & 1.4 up, which causes and angle outward
+        """
         stddraw.setPenColor(stddraw.color.WHITE)
-        stddraw.filledCircle(self.x - eye_dx, self.y + eye_dy, eye_r)
-        stddraw.filledCircle(self.x + eye_dx, self.y + eye_dy, eye_r)
+        stddraw.setPenRadius(0.0015)
+        stddraw.line(self.x - ENEMY_RADIUS * 0.15, self.y + ENEMY_RADIUS * 0.9, self.x - ENEMY_RADIUS * 0.45, self.y + ENEMY_RADIUS * 1.4)
+        stddraw.line(self.x + ENEMY_RADIUS * 0.15, self.y + ENEMY_RADIUS * 0.9, self.x + ENEMY_RADIUS * 0.45, self.y + ENEMY_RADIUS * 1.4)
 
+        # eyes - black dots
         stddraw.setPenColor(stddraw.color.BLACK)
-        stddraw.filledCircle(self.x - eye_dx, self.y + eye_dy, pupil_r)
-        stddraw.filledCircle(self.x + eye_dx, self.y + eye_dy, pupil_r)
+        stddraw.filledCircle(self.x - ENEMY_RADIUS * 0.32, self.y + ENEMY_RADIUS * 0.2, ENEMY_RADIUS * 0.12)
+        stddraw.filledCircle(self.x + ENEMY_RADIUS * 0.32, self.y + ENEMY_RADIUS * 0.2, ENEMY_RADIUS * 0.12)
 
-        # mouth - two angled lines meeting in the middle, looks more menacing than a straight line
-        mouth_y = self.y - ENEMY_RADIUS * 0.25
+        # mouth
         stddraw.setPenColor(stddraw.color.WHITE)
         stddraw.setPenRadius(0.002)
-        stddraw.line(self.x - ENEMY_RADIUS * 0.3, mouth_y + ENEMY_RADIUS * 0.12, self.x - ENEMY_RADIUS * 0.05, mouth_y)
-        stddraw.line(self.x + ENEMY_RADIUS * 0.05, mouth_y, self.x + ENEMY_RADIUS * 0.3, mouth_y + ENEMY_RADIUS * 0.12)
+        stddraw.line(self.x - ENEMY_RADIUS * 0.3, self.y - ENEMY_RADIUS * 0.25,
+                     self.x + ENEMY_RADIUS * 0.3, self.y - ENEMY_RADIUS * 0.25)
