@@ -7,9 +7,11 @@ tuple documentation
 fun feuture make enemy randomly reapear (in enemy.py)?
 make bullets bounce of walls
 
-Found Audio files free at: https://kenney.nl/assets/category:Audio
-Specifically kenney.nl/assets/sci-fi-sounds
-used cloudconvert.com to convert OGG to WAV for std audio
+Audio Setup:
+-Found Audio files free at: kenney.nl/assets/sci-fi-sounds and kenney.nl/assets/interface-sounds and https://pixabay.com/music/video-games-space-invaders-classic-arcade-game-116826/ and https://pixabay.com/sound-effects/film-special-effects-game-over-arcade-6435/
+-Used Audacity to format and trim sound file into signed 16-bit PCM .wav format (required for winsound)
+-Somtimes used Audacity's amplify effect to make sound louder
+-Asynchronous playback so that game doesnt stop when sound plays (winsound.SND_ASYNC) 
 
 
 Authors

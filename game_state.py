@@ -26,7 +26,7 @@ import math
 import random
 import sys
 import stddraw  # type: ignore
-import stdaudio  # type: ignore
+import winsound
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
@@ -40,6 +40,7 @@ from constants import (CANVAS_WIDTH, CANVAS_HEIGHT, FPS_DELAY,
 class GameState:
 
     # Rupert - Created function, sets up the canvas and initialises all game state variables
+    # Jandre - Added menu music state variable to manage looping main menu music
     def __init__(self):
         stddraw.setCanvasSize(CANVAS_WIDTH, CANVAS_HEIGHT)
         stddraw.setXscale(0, 1)
@@ -66,6 +67,10 @@ class GameState:
         self.player_won = False
         self.show_help = False
         self.frame = 0
+        self.menu_music_playing = False
+        # ===== STAR SCROLLING ANIMATION ===== 
+        self.star_scroll_offset = 0.0
+        # ===== END STAR SCROLLING ANIMATION =====
 
     # Rupert - Created function, generates random star positions for the background
     def create_stars(self):
@@ -89,9 +94,31 @@ class GameState:
         return shields
 
     # Rupert - Created function, main game loop that runs until the user quits with x
+    #Jandre - added main menu music that loops while on the title screen and stops when the game starts. Added music to help menu.
+    #Jandre - added animated scrolling stars background
     def run(self):
         while True:
             self.handle_input()
+
+            # ===== STAR SCROLLING ANIMATION =====
+            # Update star scrolling animation on title and help screens
+            if self.state == "title" or (self.state == "playing" and self.show_help == True):
+                self.star_scroll_offset += 0.001  # Control speed with this value
+                if self.star_scroll_offset >= 1.0:
+                    self.star_scroll_offset = 0.0
+            else:
+                self.star_scroll_offset = 0.0  # Reset when not on title/help
+            # ===== END STAR SCROLLING ANIMATION =====
+
+            # Manage main menu music
+            if self.state == "title" or (self.state == "playing" and self.show_help == True):
+                if not self.menu_music_playing:
+                    winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
+                    self.menu_music_playing = True
+            else:
+                if self.menu_music_playing:
+                    winsound.PlaySound(None, winsound.SND_ASYNC)
+                    self.menu_music_playing = False
 
             if self.state == "title":
                 self.draw_title()
@@ -137,6 +164,7 @@ class GameState:
             self.start_game()
 
     # Rupert - Created function, handles movement, rotation and shooting during gameplay
+    # Jandre - Updated to add sound effects.
     def handle_playing_input(self, key):
         # toggle help overlay
         if key == 'h':
@@ -172,10 +200,16 @@ class GameState:
                 tip_x, tip_y, angle = self.shooter.shoot()
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
-                #stdaudio.playFile("TurretLaser") not working yet
+                winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
     # Rupert - Created function, resets everything and starts a fresh game from level 1
+    #Jandre - added main menu music stop
     def start_game(self):
+        # Stop main menu music
+        if self.menu_music_playing:
+            winsound.PlaySound(None, winsound.SND_ASYNC)
+            self.menu_music_playing = False
+        
         self.state = "playing"
         self.score = 0
         self.lives = STARTING_LIVES
@@ -218,6 +252,7 @@ class GameState:
             self.high_score = self.score
 
     # Rupert - Created function, updates all game objects and checks every type of collision
+    #Jandre - added sound effect for when an enemy is hit by a missile.    
     def update_playing(self):
         # update positions
         self.shooter.update()
@@ -254,6 +289,7 @@ class GameState:
                 if hit_score > 0:
                     self.score = self.score + hit_score
                     missile.deactivate()
+                    #winsound.PlaySound("AudioFiles/EnemyDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
         """
         Rupert - Shield collision
@@ -295,6 +331,7 @@ class GameState:
           and shooter centres
         - If that distance is less than the two radii added together they are overlapping
         - We call lose_life() and return immediately so we stop checking that frame
+        Jandre - added sound effects for when the shooter is hit by a bomb or levelup. Changed to play turret destroy sound if player has lives left and game over sound if they lose their last life
         """
         for bomb in self.bombs:
             if bomb.is_active() == True:
@@ -302,11 +339,21 @@ class GameState:
                 vertical_gap = bomb.get_y() - self.shooter.get_y()
                 distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
                 if distance < SHOOTER_RADIUS + BOMB_RADIUS:
+                    #sound sfx
+                    if self.lives > 1:
+                        winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                    else:
+                        winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
                     self.lose_life()
                     return
 
         # enemy touches shooter
         if self.enemies.touches_shooter(self.shooter) == True:
+            #sound sfx
+            if self.lives > 1:
+                winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            else:
+                winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             self.game_over(False)
             return
 
@@ -319,6 +366,7 @@ class GameState:
         if self.enemies.all_dead() == True:
             self.state = "level_up"
             self.level_up_timer = LEVEL_UP_DELAY
+            winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
     # Rupert - Created function, counts down the level up timer before advancing
     def update_level_up(self):
@@ -334,11 +382,21 @@ class GameState:
 
     # Rupert - Created function, draws all background stars with different sizes and colours based on brightness
     # Rupert - Updated to add 4 brightness tiers and cyan tinted stars to make the background look more like space
+    # Jandre - Added animated scrolling effect for main menu
     def draw_stars(self):
         for star in self.stars:
             x = star[0]
             y = star[1]
             brightness = star[2]
+            
+            # ===== STAR SCROLLING ANIMATION =====
+            # Apply scrolling animation
+            scrolled_x = x - self.star_scroll_offset
+            # Wrap around when star goes off screen to the left
+            if scrolled_x < 0:
+                scrolled_x += 1.0
+            # ===== END STAR SCROLLING ANIMATION =====
+            
             # brightest stars are white, medium ones get a cyan tint, dimmer ones are gray
             if brightness > 0.85:
                 stddraw.setPenColor(stddraw.color.WHITE)
@@ -352,7 +410,7 @@ class GameState:
             else:
                 stddraw.setPenColor(stddraw.color.DARK_GRAY)
                 stddraw.setPenRadius(0.0005)
-            stddraw.point(x, y)
+            stddraw.point(scrolled_x, y)
 
     # Rupert - Created function, draws score at top centre and level and lives at the bottom
     # Rupert - Updated layout, score top centre, level bottom left, lives as small yellow squares bottom right
