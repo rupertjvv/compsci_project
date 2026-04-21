@@ -1,11 +1,29 @@
-# cosmic-conquistadors
+# cosmic-conquistadors Group 1
+Cosmic conquistadors is a retro arcade space shooter game built in Python. The player controls a turret to defend against a alien invasion before they reach the player or fight back against the turret!
+
+Authors:
+Jandre Truter 28903021
+Rupert Jansen Van Vuuren 29138868
+Vutomi Khoza 22749853
+
+Dependencies:
+-Python 3.x (3.12.3 in our case) installed.
+-Windows OS (required for winsound).
+-Libraries (all included in venv,python,windows): math,random,sys,winsound,stddraw
 
 
-TODO
-self documentation
-tuple documentation
-fun feuture make enemy randomly reapear (in enemy.py)?
-make bullets bounce of walls
+How to run:
+-Open powershell terminal and enable virtual enviourment supplied by university (3.12.3)
+-Go to directory with main.py file
+-Ensure system audio is turned on and run: "python main.py"
+-Enjoy and try to stay alive and beat your high score!
+
+
+Python concepts researched:
+-Tuples: Variables grouped in parentheses, like (x, y) or returning multiple values like return tip_x, tip_y, self.angle. A tuple is basicllay a list that is unchangeable.
+-Type hinting: Like in function defintions -> bool: or x:float. Mainly for debugging with mypy.
+-Usage of winsound instead of stdaudio. Stdaudio does not suport asyncronous playback. Therefor winsound is used to bypass this. Flaggs can be  stacked in the argument with | operator. Like: winsound.SND_ASYNC | winsound.SND_LOOP.
+
 
 Audio Setup:
 -Found Audio files free at: kenney.nl/assets/sci-fi-sounds and kenney.nl/assets/interface-sounds and https://pixabay.com/music/video-games-space-invaders-classic-arcade-game-116826/ and https://pixabay.com/sound-effects/film-special-effects-game-over-arcade-6435/
@@ -14,12 +32,8 @@ Audio Setup:
 -Asynchronous playback so that game doesnt stop when sound plays (winsound.SND_ASYNC) 
 
 
-Authors
-Jandre Truter
-Rupert Jansen Van Vuuren
+Summary of files in project:
 
-
-Completed Files & Class Summaries
 
 bomb.py
 Class: Bomb
@@ -31,6 +45,19 @@ Functions:
  - is_active
  - deactivate
  - draw
+
+constants.py
+Game configuration values. All adjustable game settings (window size, speeds, radi, scores) are defined here for easy tuning.
+
+
+elite_enemy.py
+Class: EliteEnemy
+A subclass of Enemy representing a stronger enemy that takes 3 hits to kill, appearing as a boss round every 3rd level.
+Functions:
+ - __init__
+ - destroy
+ - draw
+
 
 enemy.py
 Class: Enemy
@@ -45,6 +72,21 @@ Functions:
  - set_position
  - draw
 
+
+enemy_formation.py
+Class: EnemyFormation
+Manages the grid of enemies as a group. Handles building the formation, moving and descending, dropping bombs, and checking collisions.
+Functions:
+ - __init__
+ - update
+ - draw
+ - check_missile_hit
+ - all_dead
+ - reached_ground
+ - touches_shooter
+ - get_bombs
+
+
 game_object.py
 Class: GameObject
 The base parent class for all physical entities in the game, handling standard x and y position tracking.
@@ -54,6 +96,40 @@ Functions:
  - get_y
  - update
  - draw
+
+
+game_state.py
+Class: GameState
+The main game loop and controller. Manages game states (title, playing, level up, game over), updates all objects, handles drawing to the screen, and processes keyboard input.
+Functions:
+ - __init__
+ - create_stars
+ - create_shields
+ - run
+ - handle_input
+ - handle_title_input
+ - handle_playing_input
+ - start_game
+ - next_level
+ - lose_life
+ - game_over
+ - update_playing
+ - update_level_up
+ - update_game_over
+ - draw_stars
+ - draw_hud
+ - draw_title
+ - draw_playing
+ - draw_help
+ - draw_level_up_overlay
+ - draw_game_over
+
+
+main.py
+The entry point for Cosmic Conquistadors. Creates the GameState object and runs the main loop.
+Functions:
+ - main
+
 
 missile.py
 Class: Missile
@@ -66,6 +142,7 @@ Functions:
  - deactivate
  - draw
 
+
 shields.py
 Class: Shield
 A subclass of GameObject representing a defensive barrier that takes damage when hit by projectiles.
@@ -76,6 +153,7 @@ Functions:
  - get_hp
  - check_hit
  - draw
+
 
 shooter.py
 Class: Shooter
@@ -96,8 +174,24 @@ Functions:
  - reset_position
  - draw
 
---- Files Still Needing Authorship ---
-* constants.py
-* enemy_formation.py
-* game_state.py
-* main.py
+
+Authorship Summary:
+
+Jandre Truter
+- Authored `bomb.py`, `enemy.py`, `missile.py`, `shooter.py`, and `main.py`.
+- Developed the player's movement, turret rotation limits, and missile firing logic using math libraries.
+- Integrated all audio features in `game_state.py`, including background menu music, asynchronous sound effects for shooting and destruction, and loop management.
+- Implemented the animated scrolling star background and fixed input capitalization handling in `game_state.py`.
+- Co-authored `constants.py`.
+
+Rupert Jansen van Vuuren
+- Authored `enemy_formation.py`, `game_object.py`, `game_state.py`, and `shields.py`.
+- Designed and implemented the main game loop, state machine, collision detection (Pyth), and rendering logic.
+- Created the game's UI/HUD, menus, and visual space aesthetic (star generation, colors, and layout).
+- Built the shield degradation mechanics and hitboxes.
+- Redesigned visual drawing functions in `enemy.py`, `elite_enemy.py`, and `shooter.py`.
+- Co-authored `constants.py`.
+
+Vutomi Khoza
+- Authored `elite_enemy.py`, designing the boss mechanics, health tracking, and custom visual geometry for elite variants.
+- Co-authored `constants.py`, specifically adding elite enemy configurations.

@@ -1,7 +1,7 @@
 """
 constants.py - Game config values for Cosmic Conquistadors
 All adjustable game settings are defined here for easy tuning and reference
-Author: Rupert and Jandre
+Author: Rupert and Jandre and Vutomi
 """
 
 #Window Settings
