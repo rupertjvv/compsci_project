@@ -1,5 +1,5 @@
 """
-shields.py - Bunker shields that protect the shooter from enemy bombs.
+shields.py -  shields that protect the shooter from enemy bombs.
 Each shield has hit points and changes colour as it takes damage until destroyed.
 
 This class acts as a subclass of GameObject.

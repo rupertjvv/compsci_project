@@ -16,13 +16,14 @@ import math
 import random
 import stddraw  # type: ignore
 from enemy import Enemy
+from elite_enemy import EliteEnemy
 from bomb import Bomb
 from constants import (ENEMY_ROWS, ENEMY_COLS, ENEMY_RADIUS,
                        ENEMY_SPACING_X, ENEMY_SPACING_Y,
                        ENEMY_START_X, ENEMY_START_Y,
                        ENEMY_SPEED_X, ENEMY_DESCENT, GROUND_LEVEL,
                        SHOOTER_RADIUS, MISSILE_RADIUS, BOMB_CHANCE,
-                       SCORE_TOP_ROW, SCORE_MID_ROW, SCORE_BOT_ROW)
+                       SCORE_TOP_ROW, SCORE_MID_ROW, SCORE_BOT_ROW, SCORE_ELITE)
 
 
 class EnemyFormation:
@@ -45,17 +46,17 @@ class EnemyFormation:
 
                 # top row is violet and worth the most, bottom rows worth less
                 # Rupert - Updated alien colours to violet, cyan and light blue to look more space-like and aesthetic
+                # Rupert - Every 3rd level the top row spawns as EliteEnemies (Vutomi's class) worth more points, acts like a boss round
                 if row == 0:
-                    enemy_color = stddraw.color.VIOLET
-                    score = SCORE_TOP_ROW
+                    if level % 3 == 0:
+                        new_enemy = EliteEnemy(x, y, stddraw.color.GREEN, SCORE_ELITE)
+                    else:
+                        new_enemy = Enemy(x, y, stddraw.color.VIOLET, SCORE_TOP_ROW)
                 elif row == 1:
-                    enemy_color = stddraw.color.CYAN
-                    score = SCORE_MID_ROW
+                    new_enemy = Enemy(x, y, stddraw.color.CYAN, SCORE_MID_ROW)
                 else:
-                    enemy_color = stddraw.color.BOOK_LIGHT_BLUE
-                    score = SCORE_BOT_ROW
+                    new_enemy = Enemy(x, y, stddraw.color.BOOK_LIGHT_BLUE, SCORE_BOT_ROW)
 
-                new_enemy = Enemy(x, y, enemy_color, score)
                 self.enemies.append(new_enemy)
 
     # Rupert - Created function, moves formation sideways and drops as it hits the wall

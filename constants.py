@@ -57,3 +57,7 @@ NUM_STARS = 60               # background star count
 SCORE_TOP_ROW = 30           # top row (hardest / furthest)
 SCORE_MID_ROW = 20           # middle row
 SCORE_BOT_ROW = 10           # bottom row (closest / easiest)
+SCORE_ELITE = 50             # elite enemy (3 hits to destroy)
+
+#Elite Enemy Settings (Extension - Vutomi Khoza)
+ELITE_ENEMY_HEALTH = 3       # hit points for the elite enemy
