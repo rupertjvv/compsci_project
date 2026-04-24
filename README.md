@@ -31,9 +31,19 @@ Audio Setup:
 -Somtimes used Audacity's amplify effect to make sound louder
 -Asynchronous playback so that game doesnt stop when sound plays (winsound.SND_ASYNC) 
 
+Additional feutures:
+-Improved Graphics: Redone the visual aesthetic. Added a space background with animated stars. Stars are generated with variable brightness and color tints. Enemies have different colored designs and the UI includes a styled title screen with text and dynamic color prompts.
+-Add Sounds & Music: Implemented native windows audio (winsound) for asynchronous playback. Included looping background music for the main menu and help screens, with sound effects for laser fire, turret destruction, leveling up and gameover.
+-Leaderboard / High Score Screen: At top of HUD it displays the highest score achieved during the current play session, which is also displayed on the final Game Over screen.
+-Progressively Harder Levels: Implemented an infinite level system. Upon clearing a wave, the game continues to the next level where both the base horizontal movement speed of the enemies and their bomb-drop frequency dynamically increases.
+-Extra Lives: Player starts with 3 lives (represented as squares on the bottom right of screen).
+-Enemies Counterattack: Enemies have a random chance, frame-by-frame of dropping bombs (bomb.py) that travel downward to destroy the player or damage shields.
+-Bunkers (Shields): Implemented three barriers (shields.py) that protect the player. They use a ustom hp system and changing colour depending on their health.
+-Hit-Points & Different Enemy Types: (Shield HP) Shields take 4 hits to destroy, dynamically changing color (Yellow -> Orange -> Dark Red) as they take damage.
+-Elite Enemies (Bosses): Created an "EliteEnemy" subclass. Every 3rd level, the top row spawns as Elite variant that require 3 hits to destroy, visually changing in color (Green -> Orange -> Red) with each hit.
+
 
 Summary of files in project:
-
 
 bomb.py
 Class: Bomb
@@ -45,6 +55,7 @@ Functions:
  - is_active
  - deactivate
  - draw
+
 
 constants.py
 Game configuration values. All adjustable game settings (window size, speeds, radi, scores) are defined here for easy tuning.
