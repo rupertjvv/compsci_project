@@ -77,7 +77,7 @@ class EnemyFormation:
         if alive_count > 0:
             remaining = alive_count / len(self.enemies)
             speed_increase = (1.0 - remaining) * 0.8
-            self.speed = self.base_speed + self.base_speed * speed_increase
+            self.speed = self.base_speed + (self.base_speed * speed_increase)
 
         # figure out where the formation would be after moving
         next_offset_x = self.offset_x + self.direction * self.speed
