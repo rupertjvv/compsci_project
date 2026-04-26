@@ -36,7 +36,8 @@ class Shooter(GameObject):
 
     #Jandre - Created function, initialised turret in middle at bottom of screen with default states
     def __init__(self):
-        super().__init__(0.5, SHOOTER_Y)
+        super().__init__(0.5, SHOOTER_Y) # inherits from gameObject for x/y position (x fixed at 0.5)
+
         self.angle = 90   # turret angle in degrees (90 is straight up)
         self.moving = 0                   # -1 left, 0 stop, 1 right
         self.rotating = 0                 # 1 counter-clockwise, -1 clockwise
@@ -74,6 +75,7 @@ class Shooter(GameObject):
         #Restrict turret to screen edges
         if self.x < SHOOTER_RADIUS:
             self.x = SHOOTER_RADIUS
+
         if self.x > 1.0 - SHOOTER_RADIUS:
             self.x = 1.0 - SHOOTER_RADIUS
 
@@ -83,12 +85,13 @@ class Shooter(GameObject):
         #Restrict turret angle so cant go below horizontal
         if self.angle < TURRET_MIN_ANGLE:
             self.angle = TURRET_MIN_ANGLE
+
         if self.angle > TURRET_MAX_ANGLE:
             self.angle = TURRET_MAX_ANGLE
 
         #Decrease recharge timer
         if self.recharge > 0:
-            self.recharge -= 1
+            self.recharge -= 1 # ie. decreases once per frame
 
     #Jandre - Created function, returns true if recharge timer is ready to shoot
     def can_shoot(self) -> bool:
@@ -98,7 +101,7 @@ class Shooter(GameObject):
     def shoot(self) -> tuple:
         self.recharge = RECHARGE_FRAMES
         tip_x, tip_y = self.get_turret_tip()
-        return tip_x, tip_y, self.angle
+        return tip_x, tip_y, self.angle # ie return format is (tip_x, tip_y, self.angle) for tuple
 
     #Jandre - Created function, uses math libraries to calculate x, y position of turret tip based on angle
     def get_turret_tip(self) -> tuple:
@@ -109,7 +112,7 @@ class Shooter(GameObject):
 
     #Jandre - Created function, returns the current turret angle in degrees
     def get_angle(self) -> float:
-        return self.angle
+        return self.angle 
 
     #Jandre - Created function, resets all turret variables to their default starting conditions
     def reset_position(self):

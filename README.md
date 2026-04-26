@@ -13,32 +13,55 @@ Dependencies:
 
 
 How to run:
--Open powershell terminal and enable virtual enviourment supplied by university (3.12.3)
+-Open powershell terminal and enable virtual environment supplied by university (3.12.3)
 -Go to directory with main.py file
 -Ensure system audio is turned on and run: "python main.py"
 -Enjoy and try to stay alive and beat your high score!
 
 
 Python concepts researched:
--Tuples: Variables grouped in parentheses, like (x, y) or returning multiple values like return tip_x, tip_y, self.angle. A tuple is basicllay a list that is unchangeable.
--Type hinting: Like in function defintions -> bool: or x:float. Mainly for debugging with mypy.
--Usage of winsound instead of stdaudio. Stdaudio does not suport asyncronous playback. Therefor winsound is used to bypass this. Flaggs can be  stacked in the argument with | operator. Like: winsound.SND_ASYNC | winsound.SND_LOOP.
+-Tuples: Variables grouped in parentheses, like (x, y) or returning multiple values like return tip_x, tip_y, self.angle. A tuple is basically a list that is unchangeable.
+-Type hinting: Like in function definitions -> bool: or x:float. Mainly for debugging with mypy.
+-Usage of winsound instead of stdaudio. Stdaudio does not support asynchronous playback. Therefore winsound is used to bypass this. Flags can be stacked in the argument with | operator. Like: winsound.SND_ASYNC | winsound.SND_LOOP.
+-Inheritance and method overriding: GameObject acts as a base class with placeholder update() and draw() methods. Each subclass (Shooter, Missile, Bomb, Shield, Enemy) inherits from it and overrides these methods with its own logic. This avoids repeating x/y position setup across every class.
+-Encapsulation: Internal state is kept inside the class that owns it and only exposed through methods. For example, the recharge timer in Shooter is never accessed directly from outside — GameState only calls can_shoot() and shoot(). Similarly Shield exposes is_destroyed() and hit() rather than its hp directly. This keeps each class responsible for its own logic.
+
+
+OOP Class Hierarchy:
+GameObject is the base class. All game entities inherit from it for shared x/y position tracking.
+
+  GameObject
+  - Shooter
+  - Missile
+  - Bomb
+  -  Shield
+  - Enemy
+      - EliteEnemy
+
+
+Collision Detection:
+Two different collision approaches are used depending on the shapes involved:
+-Circle collision (Pythagorean distance): Used for bomb vs shooter. The straight-line distance between centres is calculated using sqrt((dx)^2 + (dy)^2). If the distance is less than the sum of both radii, a collision is detected.
+-Rectangle boundary check: Used for projectiles against shields. The x and y position of the projectile is checked against the 4 edges of the rectangle from the shield (left, right, top, bottom). If it falls inside all four, a hit is confirmed.
+
+
+Game State Machine:
+GameState uses a single string variable (self.state) to track what the game is currently doing. The 4 states are: "title", "playing", "level_up" and "game_over". Each frame, the run() loop checks the state and calls the update/draw functions. Pressing space on the title starts the game, clearing all enemies triggers level_up which auto-advances after a short timer, losing all lives triggers game_over which auto-returns to title.
 
 
 Audio Setup:
 -Found Audio files free at: kenney.nl/assets/sci-fi-sounds and kenney.nl/assets/interface-sounds and https://pixabay.com/music/video-games-space-invaders-classic-arcade-game-116826/ and https://pixabay.com/sound-effects/film-special-effects-game-over-arcade-6435/
 -Used Audacity to format and trim sound file into signed 16-bit PCM .wav format (required for winsound)
--Somtimes used Audacity's amplify effect to make sound louder
 -Asynchronous playback so that game doesnt stop when sound plays (winsound.SND_ASYNC) 
 
-Additional feutures:
+Additional features:
 -Improved Graphics: Redone the visual aesthetic. Added a space background with animated stars. Stars are generated with variable brightness and color tints. Enemies have different colored designs and the UI includes a styled title screen with text and dynamic color prompts.
 -Add Sounds & Music: Implemented native windows audio (winsound) for asynchronous playback. Included looping background music for the main menu and help screens, with sound effects for laser fire, turret destruction, leveling up and gameover.
 -Leaderboard / High Score Screen: At top of HUD it displays the highest score achieved during the current play session, which is also displayed on the final Game Over screen.
 -Progressively Harder Levels: Implemented an infinite level system. Upon clearing a wave, the game continues to the next level where both the base horizontal movement speed of the enemies and their bomb-drop frequency dynamically increases.
 -Extra Lives: Player starts with 3 lives (represented as squares on the bottom right of screen).
 -Enemies Counterattack: Enemies have a random chance, frame-by-frame of dropping bombs (bomb.py) that travel downward to destroy the player or damage shields.
--Bunkers (Shields): Implemented three barriers (shields.py) that protect the player. They use a ustom hp system and changing colour depending on their health.
+-Bunkers (Shields): Implemented three barriers (shields.py) that protect the player. They use a custom hp system and changing colour depending on their health.
 -Hit-Points & Different Enemy Types: (Shield HP) Shields take 4 hits to destroy, dynamically changing color (Yellow -> Orange -> Dark Red) as they take damage.
 -Elite Enemies (Bosses): Created an "EliteEnemy" subclass. Every 3rd level, the top row spawns as Elite variant that require 3 hits to destroy, visually changing in color (Green -> Orange -> Red) with each hit.
 

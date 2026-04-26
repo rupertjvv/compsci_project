@@ -134,6 +134,7 @@ class EnemyFormation:
     def check_missile_hit(self, missile):
         """
         Rupert - Missile hit detection
+        - Same circle collision approach used in game_state.py for bomb vs shooter
         - We use Pythagoras forthe straight-line distance between the
           missile to enemy centre
         - dx is the horizontal gap, dy is the vertical gap
@@ -176,6 +177,7 @@ class EnemyFormation:
         return False
 
     # Rupert - Created function, returns true if any alive enemy is overlapping the shooter
+    # Uses the same Pythagorean circle collision as check_missile_hit and the bomb vs shooter check in game_state.py
     def touches_shooter(self, shooter):
         sx = shooter.get_x()
         sy = shooter.get_y()

@@ -31,10 +31,11 @@ from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
 from shields import Shield
-from constants import (CANVAS_WIDTH, CANVAS_HEIGHT, FPS_DELAY,
-                       STARTING_LIVES, GAME_OVER_DELAY, LEVEL_UP_DELAY,
-                       NUM_STARS, NUM_SHIELDS, SHIELD_Y,
-                       SHOOTER_RADIUS, BOMB_RADIUS)
+from constants import (
+    CANVAS_WIDTH, CANVAS_HEIGHT, FPS_DELAY,
+    STARTING_LIVES, GAME_OVER_DELAY, LEVEL_UP_DELAY,
+    NUM_STARS, NUM_SHIELDS, SHIELD_Y,
+    SHOOTER_RADIUS, BOMB_RADIUS)
 
 
 class GameState:
@@ -42,12 +43,14 @@ class GameState:
     # Rupert - Created function, canvas setup, initialises game state variables
     # Jandre - Added menu music state variable to manage looping main menu music
     def __init__(self):
+        
+        #initialises canvas and its scale domain
         stddraw.setCanvasSize(CANVAS_WIDTH, CANVAS_HEIGHT)
         stddraw.setXscale(0, 1)
         stddraw.setYscale(0, 1)
 
         # game state: "title", "playing", "level_up", "game_over"
-        self.state = "title"
+        self.state = "title" # the first state is the title screen
         self.score = 0
         self.high_score = 0
         self.lives = STARTING_LIVES
@@ -55,7 +58,7 @@ class GameState:
 
         # Objects for game state
         self.shooter = Shooter()
-        self.enemies = EnemyFormation(1)
+        self.enemies = EnemyFormation(1) # level 1 on startup, increases each time next_level() is called
         self.missiles = []
         self.bombs = []
         self.shields = self.create_shields()
@@ -84,9 +87,9 @@ class GameState:
     # Rupert - Created function, spaces shields evenly across the screen
     def create_shields(self):
         shields = []
-        spacing = 1.0 / (NUM_SHIELDS + 1)
+        spacing = 1.0 / (NUM_SHIELDS + 1) # since we are counting gaps between shields (always one extra than number of shields)
         for i in range(NUM_SHIELDS):
-            x = spacing * (i + 1)
+            x = spacing * (i + 1) # starts at 1 and not at 0
             new_shield = Shield(x, SHIELD_Y)
             shields.append(new_shield)
         return shields
@@ -94,7 +97,9 @@ class GameState:
     # Rupert - Created function, main game loop that runs until the user quits with x
     #Jandre - added main menu music that loops while on the title screen and stops when the game starts. Added music to help menu.
     #Jandre - added animated scrolling stars background
+
     def run(self):
+
         while True:
             self.handle_input()
 
@@ -138,21 +143,22 @@ class GameState:
             stddraw.show(FPS_DELAY)
             self.frame = self.frame + 1
 
-    # Rupert - Created function, reads the pending key strokes and decides what to do based on current game state
+    # Rupert - Created function, reads the pending key stroke and decides what to do based on current game state
     #Jandre fixed capslock issue
     def handle_input(self):
         while stddraw.hasNextKeyTyped():
             key = stddraw.nextKeyTyped().lower()
 
-            # quit needs to work from any state
+            # quit needs to work from any state (therefore checked first)
             if key == 'x':
                 sys.exit()
 
+            # Now we check for current game state
             if self.state == "title":
                 self.handle_title_input(key)
             elif self.state == "playing":
                 self.handle_playing_input(key)
-            # level_up and game_over ignore input, since they have their own timing
+            # level_up and game_over ignore input (they have their own auto-timing)
 
     # Rupert - Created function, handles key presses on the title screen
     def handle_title_input(self, key):
@@ -162,7 +168,8 @@ class GameState:
     # Rupert - Created function, handles movement, rotation and shooting during gameplay
     # Jandre - Updated to add sound effects.
     def handle_playing_input(self, key):
-        # toggle help overlay
+
+        # Check for help screen overlay (press once to open and again to close)
         if key == 'h':
             if self.show_help == True:
                 self.show_help = False
@@ -192,7 +199,14 @@ class GameState:
         # shooting
         elif key == ' ':
             if self.shooter.can_shoot():
-                tip_x, tip_y, angle = self.shooter.shoot()
+                """
+                (old version)
+                result = self.shooter.shoot()
+                tip_x = result[0]
+                tip_y = result[1]
+                angle = result[2]
+                """
+                tip_x, tip_y, angle = self.shooter.shoot()  # tuple variable (new version)
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
                 winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
@@ -200,12 +214,14 @@ class GameState:
 
     # Rupert - Created function, resets everything and starts a new game from level 1
     #Jandre - added main menu music stop
+
     def start_game(self):
         # Stop main menu music
         if self.menu_music_playing:
             winsound.PlaySound(None, winsound.SND_ASYNC)
             self.menu_music_playing = False
         
+        # sets all the variables for a new game
         self.state = "playing"
         self.score = 0
         self.lives = STARTING_LIVES
@@ -229,7 +245,10 @@ class GameState:
 
     # Rupert - Created function, removes a life and ends the game if none are left
     def lose_life(self):
+
+        # reduce life
         self.lives = self.lives - 1
+
         if self.lives <= 0:
             self.game_over()
         else:
@@ -243,7 +262,8 @@ class GameState:
 
     def game_over(self):
         self.state = "game_over"
-        self.game_over_timer = GAME_OVER_DELAY
+        self.game_over_timer = GAME_OVER_DELAY # time it takes for new game to start
+
         # update high score if beaten
         if self.score > self.high_score:
             self.high_score = self.score
@@ -252,13 +272,13 @@ class GameState:
     #Jandre - added sound effect for when an enemy is hit by a missile.    
     def update_playing(self):
         # update pos
-        self.shooter.update()
-        self.enemies.update()
+        self.shooter.update() # [shooter update() - moves shooter, rotates shooter, recharges shooter]
+        self.enemies.update() # [enemy update() - counts alive, checks wall collision, moves formation, uodates enemy (individual)]
 
         for missile in self.missiles:
-            missile.update()
+            missile.update() # [missile update() - moves missile along its vx/vy trajectory]
         for bomb in self.bombs:
-            bomb.update()
+            bomb.update() # [bomb update() - moves bomb straight down by BOMB_SPEED each frame]
 
         # removes missiles that have gone off screen
         active_missiles = []
