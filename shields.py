@@ -61,10 +61,12 @@ class Shield(GameObject):
     # Rupert - Created function, draws rectangle and changes colour as it gets hit
     # Rupert - Updated colours to yellow, orange and dark red to match the game theme
     def draw(self):
+
+        # Don't draw anything if shield is gone
         if self.is_destroyed():
             return
 
-        # colour goes from yellow to orange to dark red as the shield takes damage
+        # colour goes from yellow to orange to dark red as the shield takes damage (indicates health)
         if self.hp >= 3:
             stddraw.setPenColor(stddraw.color.YELLOW)
         elif self.hp == 2:

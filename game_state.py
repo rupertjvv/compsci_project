@@ -26,7 +26,7 @@ import math
 import random
 import sys
 import stddraw  # type: ignore
-import winsound
+# import winsound
 from shooter import Shooter
 from enemy_formation import EnemyFormation
 from missile import Missile
@@ -114,11 +114,11 @@ class GameState:
             # Manage main menu music
             if self.state == "title" or (self.state == "playing" and self.show_help == True):
                 if not self.menu_music_playing:
-                    winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
+                    # winsound.PlaySound("AudioFiles/MainMenu.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_NODEFAULT)
                     self.menu_music_playing = True
             else:
                 if self.menu_music_playing:
-                    winsound.PlaySound(None, winsound.SND_ASYNC)
+                    # winsound.PlaySound(None, winsound.SND_ASYNC)
                     self.menu_music_playing = False
 
             if self.state == "title":
@@ -209,7 +209,7 @@ class GameState:
                 tip_x, tip_y, angle = self.shooter.shoot()  # tuple variable (new version)
                 new_missile = Missile(tip_x, tip_y, angle)
                 self.missiles.append(new_missile)
-                winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                # winsound.PlaySound("AudioFiles/TurretLaser.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
 
     # Rupert - Created function, resets everything and starts a new game from level 1
@@ -218,7 +218,7 @@ class GameState:
     def start_game(self):
         # Stop main menu music
         if self.menu_music_playing:
-            winsound.PlaySound(None, winsound.SND_ASYNC)
+            # winsound.PlaySound(None, winsound.SND_ASYNC)
             self.menu_music_playing = False
         
         # sets all the variables for a new game
@@ -276,9 +276,9 @@ class GameState:
         self.enemies.update() # [enemy update() - counts alive, checks wall collision, moves formation, uodates enemy (individual)]
 
         for missile in self.missiles:
-            missile.update() # [missile update() - moves missile along its vx/vy trajectory]
+            missile.update() # [missile update() - moves missile along vx/vy trajectory]
         for bomb in self.bombs:
-            bomb.update() # [bomb update() - moves bomb straight down by BOMB_SPEED each frame]
+            bomb.update() # [bomb update() - moves bomb straight down each frame (at BOMB_SPEED)]
 
         # removes missiles that have gone off screen
         active_missiles = []
@@ -318,18 +318,20 @@ class GameState:
         """
         for shield in self.shields:
             if shield.is_destroyed() == False:
+
                 for missile in self.missiles:
                     if missile.is_active() == True:
                         if shield.check_hit(missile.get_x(), missile.get_y()) == True:
                             missile.deactivate()
                             shield.hit()
+
                 for bomb in self.bombs:
                     if bomb.is_active() == True:
                         if shield.check_hit(bomb.get_x(), bomb.get_y()) == True:
                             bomb.deactivate()
                             shield.hit()
 
-        # clean up anything deactivated by shield collision
+        # clean up anything deactivated by shield collision (all bombs and missiles that hit the shield)
         active_missiles = []
         for missile in self.missiles:
             if missile.is_active() == True:
@@ -355,21 +357,26 @@ class GameState:
             if bomb.is_active() == True:
                 horizontal_gap = bomb.get_x() - self.shooter.get_x()
                 vertical_gap = bomb.get_y() - self.shooter.get_y()
+                # distance formula
                 distance = math.sqrt(horizontal_gap * horizontal_gap + vertical_gap * vertical_gap)
                 if distance < SHOOTER_RADIUS + BOMB_RADIUS:
                     if self.lives > 1:
-                        winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                        # winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                        pass
                     else:
-                        winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                        # winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                        pass
                     self.lose_life()
                     return
 
         # enemy touches shooter
         if self.enemies.touches_shooter(self.shooter) == True:
             if self.lives > 1:
-                winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                # winsound.PlaySound("AudioFiles/TurretDestroy.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                pass
             else:
-                winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                # winsound.PlaySound("AudioFiles/GameOver.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                pass
             self.game_over()
             return
 
@@ -382,7 +389,7 @@ class GameState:
         if self.enemies.all_dead() == True:
             self.state = "level_up"
             self.level_up_timer = LEVEL_UP_DELAY
-            winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            # winsound.PlaySound("AudioFiles/LevelUp.wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
     # Rupert - Created function, counts down the level up timer before advancing
     def update_level_up(self):
@@ -426,13 +433,13 @@ class GameState:
                 stddraw.setPenRadius(0.0005)
             stddraw.point(scrolled_x, y)
 
+
     # Rupert - Created function, draws score at top centre and level and lives at the bottom
     # Rupert - Updated layout, score top centre, level bottom left, lives as small yellow squares bottom right
-    # Rupert - High score added to top right of screen to show the player his/her best run during the session
-
+    # Rupert - High score added to top right of screen to show the player his/her best run during the gaming session
     def draw_hud(self):
 
-        # score at top left, enemies start at 0.85 so 0.96 is safe and wont overlap
+        # score at top left, enemies start at 0.85 so 0.96  (no overlap)
         stddraw.setPenColor(stddraw.color.YELLOW)
         stddraw.setFontSize(20)
         stddraw.text(0.16, 0.962, "SCORE  " + str(self.score))
@@ -454,7 +461,7 @@ class GameState:
 
         # Rupert - draw each life as a small yellow square instead of a circle (updated)
         for i in range(self.lives):
-            life_x = 0.86 + i * 0.04
+            life_x = 0.86 + (i * 0.04)
             stddraw.setPenColor(stddraw.color.YELLOW)
             stddraw.filledRectangle(life_x - 0.008, 0.010, 0.016, 0.016)
 

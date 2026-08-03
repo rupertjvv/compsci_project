@@ -1,231 +1,122 @@
-# cosmic-conquistadors Group 1
-Cosmic conquistadors is a retro arcade space shooter game built in Python. The player controls a turret to defend against a alien invasion before they reach the player or fight back against the turret!
+# Cosmic Conquistadors
 
-Authors:
-Jandre Truter 28903021
-Rupert Jansen Van Vuuren 29138868
-Vutomi Khoza 22749853
+A retro arcade space shooter written in Python. You control a turret defending against a descending
+alien invasion. Clear a wave and the next one arrives faster and drops more bombs, so it keeps going
+until they reach the ground or shoot you off it.
 
-Dependencies:
--Python 3.x (3.12.3 in our case) installed.
--Windows OS (required for winsound).
--Libraries (all included in venv,python,windows): math,random,sys,winsound,stddraw
+Built as a three person group project for Computer Science E 214 at Stellenbosch University, 2025.
+Awarded 100%.
 
+---
 
-How to run:
--Open powershell terminal and enable virtual environment supplied by university (3.12.3)
--Go to directory with main.py file
--Ensure system audio is turned on and run: "python main.py"
--Enjoy and try to stay alive and beat your high score!
+## Running it
 
+Requires **Python 3.12** and **Windows**. The Windows dependency is `winsound`, used instead of the
+university's `stdaudio` because `stdaudio` cannot play asynchronously, and blocking the game loop
+every time a laser fires is not playable.
 
-Python concepts researched:
--Tuples: Variables grouped in parentheses, like (x, y) or returning multiple values like return tip_x, tip_y, self.angle. A tuple is basically a list that is unchangeable.
--Type hinting: Like in function definitions -> bool: or x:float. Mainly for debugging with mypy.
--Usage of winsound instead of stdaudio. Stdaudio does not support asynchronous playback. Therefore winsound is used to bypass this. Flags can be stacked in the argument with | operator. Like: winsound.SND_ASYNC | winsound.SND_LOOP.
--Inheritance and method overriding: GameObject acts as a base class with placeholder update() and draw() methods. Each subclass (Shooter, Missile, Bomb, Shield, Enemy) inherits from it and overrides these methods with its own logic. This avoids repeating x/y position setup across every class.
--Encapsulation: Internal state is kept inside the class that owns it and only exposed through methods. For example, the recharge timer in Shooter is never accessed directly from outside — GameState only calls can_shoot() and shoot(). Similarly Shield exposes is_destroyed() and hit() rather than its hp directly. This keeps each class responsible for its own logic.
+```
+python main.py
+```
 
+Turn your system audio on. Arrow keys move and rotate the turret, space fires.
 
-OOP Class Hierarchy:
-GameObject is the base class. All game entities inherit from it for shared x/y position tracking.
+---
 
-  GameObject
-  - Shooter
-  - Missile
-  - Bomb
-  -  Shield
-  - Enemy
-      - EliteEnemy
+## Architecture
 
+### Class hierarchy
 
-Collision Detection:
-Two different collision approaches are used depending on the shapes involved:
--Circle collision (Pythagorean distance): Used for bomb vs shooter. The straight-line distance between centres is calculated using sqrt((dx)^2 + (dy)^2). If the distance is less than the sum of both radii, a collision is detected.
--Rectangle boundary check: Used for projectiles against shields. The x and y position of the projectile is checked against the 4 edges of the rectangle from the shield (left, right, top, bottom). If it falls inside all four, a hit is confirmed.
+Everything that exists physically on screen inherits from `GameObject`, which owns x and y position
+tracking and declares `update()` and `draw()` for subclasses to override. That keeps position
+handling in one place instead of repeated across six constructors.
 
+```
+GameObject
+├── Shooter
+├── Missile
+├── Bomb
+├── Shield
+└── Enemy
+    └── EliteEnemy
+```
 
-Game State Machine:
-GameState uses a single string variable (self.state) to track what the game is currently doing. The 4 states are: "title", "playing", "level_up" and "game_over". Each frame, the run() loop checks the state and calls the update/draw functions. Pressing space on the title starts the game, clearing all enemies triggers level_up which auto-advances after a short timer, losing all lives triggers game_over which auto-returns to title.
+### State machine
 
+`GameState` drives everything through a single state variable with four values: `title`, `playing`,
+`level_up` and `game_over`. Each frame the run loop dispatches on the current state to the matching
+update and draw pair. Space on the title screen starts a game, clearing every enemy triggers
+`level_up` which auto advances on a timer, and losing the last life triggers `game_over`, which
+returns to the title.
 
-Audio Setup:
--Found Audio files free at: kenney.nl/assets/sci-fi-sounds and kenney.nl/assets/interface-sounds and https://pixabay.com/music/video-games-space-invaders-classic-arcade-game-116826/ and https://pixabay.com/sound-effects/film-special-effects-game-over-arcade-6435/
--Used Audacity to format and trim sound file into signed 16-bit PCM .wav format (required for winsound)
--Asynchronous playback so that game doesnt stop when sound plays (winsound.SND_ASYNC) 
+### Collision detection
 
-Additional features:
--Improved Graphics: Redone the visual aesthetic. Added a space background with animated stars. Stars are generated with variable brightness and color tints. Enemies have different colored designs and the UI includes a styled title screen with text and dynamic color prompts.
--Add Sounds & Music: Implemented native windows audio (winsound) for asynchronous playback. Included looping background music for the main menu and help screens, with sound effects for laser fire, turret destruction, leveling up and gameover.
--Leaderboard / High Score Screen: At top of HUD it displays the highest score achieved during the current play session, which is also displayed on the final Game Over screen.
--Progressively Harder Levels: Implemented an infinite level system. Upon clearing a wave, the game continues to the next level where both the base horizontal movement speed of the enemies and their bomb-drop frequency dynamically increases.
--Extra Lives: Player starts with 3 lives (represented as squares on the bottom right of screen).
--Enemies Counterattack: Enemies have a random chance, frame-by-frame of dropping bombs (bomb.py) that travel downward to destroy the player or damage shields.
--Bunkers (Shields): Implemented three barriers (shields.py) that protect the player. They use a custom hp system and changing colour depending on their health.
--Hit-Points & Different Enemy Types: (Shield HP) Shields take 4 hits to destroy, dynamically changing color (Yellow -> Orange -> Dark Red) as they take damage.
--Elite Enemies (Bosses): Created an "EliteEnemy" subclass. Every 3rd level, the top row spawns as Elite variant that require 3 hits to destroy, visually changing in color (Green -> Orange -> Red) with each hit.
+Two approaches, chosen by the shapes involved rather than applied uniformly:
 
+- **Circle to circle**, for bombs against the turret. Straight line distance between centres via
+  `sqrt(dx² + dy²)`, compared against the sum of the radii.
+- **Point in rectangle**, for projectiles against shields. The projectile position is tested against
+  all four shield edges.
 
-Summary of files in project:
+### Encapsulation
 
-bomb.py
-Class: Bomb
-A subclass of GameObject representing a bomb dropped by enemies toward the shooter.
-Functions:
- - __init__
- - update
- - is_on_screen
- - is_active
- - deactivate
- - draw
+State stays inside the class that owns it. `Shooter`'s recharge timer is never touched from outside;
+`GameState` only asks `can_shoot()` and calls `shoot()`. `Shield` exposes `hit()` and
+`is_destroyed()` rather than its hp. Each class stays responsible for its own rules.
 
+---
 
-constants.py
-Game configuration values. All adjustable game settings (window size, speeds, radi, scores) are defined here for easy tuning.
+## Features
 
+- **Infinite progressive levels.** Each wave increases enemy horizontal speed and bomb drop frequency.
+- **Elite enemies.** Every third level the top row spawns as an `EliteEnemy` subclass taking three
+  hits, shifting green to orange to red as it takes damage.
+- **Destructible shields.** Three barriers with a 4 hit hp system, recolouring yellow to orange to
+  dark red as they degrade.
+- **Enemies return fire.** Per frame random chance of dropping a bomb that damages the player or shields.
+- **Lives and scoring.** Three lives, with a session high score on the HUD and the game over screen.
+- **Audio.** Asynchronous effects and looping menu music via `winsound.SND_ASYNC | SND_LOOP`. Sources
+  from kenney.nl and pixabay, retrimmed in Audacity to signed 16 bit PCM, which is what `winsound`
+  requires.
+- **Animated starfield.** Procedurally generated stars with varied brightness and colour tint.
 
-elite_enemy.py
-Class: EliteEnemy
-A subclass of Enemy representing a stronger enemy that takes 3 hits to kill, appearing as a boss round every 3rd level.
-Functions:
- - __init__
- - destroy
- - draw
+---
 
+## Modules
 
-enemy.py
-Class: Enemy
-A subclass of GameObject representing an individual alien in the invasion grid with color, score, and health states.
-Functions:
- - __init__
- - get_base_x
- - get_base_y
- - get_score
- - is_alive
- - destroy
- - set_position
- - draw
+| File | What it does |
+|---|---|
+| `main.py` | Entry point. Builds `GameState` and runs the loop. |
+| `game_state.py` | Main loop, state machine, input handling, HUD, menus, rendering. The core of the project at ~640 lines. |
+| `game_object.py` | Base class for every on screen entity. |
+| `enemy_formation.py` | Owns the enemy grid: building, marching, descending, bomb drops, hit detection. |
+| `enemy.py` / `elite_enemy.py` | Individual aliens and the three hit boss variant. |
+| `shooter.py` | Player turret: movement, rotation limits, firing and recharge. |
+| `missile.py` / `bomb.py` | Player and enemy projectiles. |
+| `shields.py` | Destructible barriers with hp and hit testing. |
+| `constants.py` | All tunable values in one place: sizes, speeds, radii, scores. |
+| `color.py` | Colour definitions used across the UI and entities. |
 
+`stddraw.py` and `picture.py` are the university supplied graphics library, not our work. They are
+committed so the project runs standalone.
 
-enemy_formation.py
-Class: EnemyFormation
-Manages the grid of enemies as a group. Handles building the formation, moving and descending, dropping bombs, and checking collisions.
-Functions:
- - __init__
- - update
- - draw
- - check_missile_hit
- - all_dead
- - reached_ground
- - touches_shooter
- - get_bombs
+---
 
+## Who wrote what
 
-game_object.py
-Class: GameObject
-The base parent class for all physical entities in the game, handling standard x and y position tracking.
-Functions:
- - __init__
- - get_x
- - get_y
- - update
- - draw
+**Rupert Jansen van Vuuren**
+Authored `enemy_formation.py`, `game_object.py`, `game_state.py` and `shields.py`. Designed and built
+the main game loop, the state machine, collision detection and the rendering pipeline. Created the
+UI, HUD, menus and the visual space aesthetic including star generation and colour work. Built the
+shield degradation mechanics and hitboxes. Redesigned the drawing routines in `enemy.py`,
+`elite_enemy.py` and `shooter.py`. Co-authored `constants.py`.
 
+**Jandre Truter**
+Authored `bomb.py`, `enemy.py`, `missile.py`, `shooter.py` and `main.py`. Built player movement,
+turret rotation limits and missile firing. Integrated the audio system in `game_state.py` including
+menu music, asynchronous effects and loop management. Implemented the scrolling star background and
+fixed input capitalisation handling. Co-authored `constants.py`.
 
-game_state.py
-Class: GameState
-The main game loop and controller. Manages game states (title, playing, level up, game over), updates all objects, handles drawing to the screen, and processes keyboard input.
-Functions:
- - __init__
- - create_stars
- - create_shields
- - run
- - handle_input
- - handle_title_input
- - handle_playing_input
- - start_game
- - next_level
- - lose_life
- - game_over
- - update_playing
- - update_level_up
- - update_game_over
- - draw_stars
- - draw_hud
- - draw_title
- - draw_playing
- - draw_help
- - draw_level_up_overlay
- - draw_game_over
-
-
-main.py
-The entry point for Cosmic Conquistadors. Creates the GameState object and runs the main loop.
-Functions:
- - main
-
-
-missile.py
-Class: Missile
-A subclass of GameObject representing a projectile fired from the player's turret that travels in a straight line.
-Functions:
- - __init__
- - update
- - is_on_screen
- - is_active
- - deactivate
- - draw
-
-
-shields.py
-Class: Shield
-A subclass of GameObject representing a defensive barrier that takes damage when hit by projectiles.
-Functions:
- - __init__
- - hit
- - is_destroyed
- - get_hp
- - check_hit
- - draw
-
-
-shooter.py
-Class: Shooter
-A subclass of GameObject representing the player-controlled turret that handles movement, rotation, and firing.
-Functions:
- - __init__
- - move_left
- - move_right
- - stop_moving
- - rotate_left
- - rotate_right
- - stop_rotating
- - update
- - can_shoot
- - shoot
- - get_turret_tip
- - get_angle
- - reset_position
- - draw
-
-
-Authorship Summary:
-
-Jandre Truter
-- Authored `bomb.py`, `enemy.py`, `missile.py`, `shooter.py`, and `main.py`.
-- Developed the player's movement, turret rotation limits, and missile firing logic using math libraries.
-- Integrated all audio features in `game_state.py`, including background menu music, asynchronous sound effects for shooting and destruction, and loop management.
-- Implemented the animated scrolling star background and fixed input capitalization handling in `game_state.py`.
-- Co-authored `constants.py`.
-
-Rupert Jansen van Vuuren
-- Authored `enemy_formation.py`, `game_object.py`, `game_state.py`, and `shields.py`.
-- Designed and implemented the main game loop, state machine, collision detection (Pyth), and rendering logic.
-- Created the game's UI/HUD, menus, and visual space aesthetic (star generation, colors, and layout).
-- Built the shield degradation mechanics and hitboxes.
-- Redesigned visual drawing functions in `enemy.py`, `elite_enemy.py`, and `shooter.py`.
-- Co-authored `constants.py`.
-
-Vutomi Khoza
-- Authored `elite_enemy.py`, designing the boss mechanics, health tracking, and custom visual geometry for elite variants.
-- Co-authored `constants.py`, specifically adding elite enemy configurations.
+**Vutomi Khoza**
+Authored `elite_enemy.py`, designing the boss mechanics, health tracking and the custom visual
+geometry for elite variants. Co-authored `constants.py`, adding the elite enemy configuration.

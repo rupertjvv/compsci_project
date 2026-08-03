@@ -23,7 +23,7 @@ from game_state import GameState
 #Jandre - Created main function, start the game by creating a GameState object and calls its run method
 def main() -> None:
     game = GameState()
-    game.run()
+    game.run()  
 
 
 if __name__ == "__main__":

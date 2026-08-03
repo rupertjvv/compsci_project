@@ -37,7 +37,7 @@ class Bomb(GameObject):
 
     #Jandre - Created function, returns true if bomb is falling and on screen
     def is_active(self) -> bool:
-        return self.active and self.is_on_screen()
+        return self.active and self.is_on_screen() # only true if both are true (AND)
 
     #Jandre - Created function to turn off bomb when it hits something like a sheild or the player
     def deactivate(self):

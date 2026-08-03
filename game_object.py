@@ -27,10 +27,10 @@ class GameObject:
     def get_y(self):
         return self.y
 
-    # Rupert - Created function, placeholder to be overwritten to update position each frame
+    # Rupert - Created function, placeholder that can be overwritten to update position each frame
     def update(self):
         pass
 
-    # Rupert - Created function, placeholder to be overwritten to draw the object each frame
+    # Rupert - Created function, placeholder that can be overwritten to draw the object each frame
     def draw(self):
         pass

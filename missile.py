@@ -43,7 +43,7 @@ class Missile(GameObject):
 
     #Jandre - Created function, returns true if missle is active and on screen
     def is_active(self) -> bool:
-        return self._active and self.is_on_screen()
+        return self._active and self.is_on_screen() # only returns true if both are true
 
     #Jandre - Created function, disables missle when hits something
     def deactivate(self):

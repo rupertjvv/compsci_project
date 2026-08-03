@@ -101,7 +101,7 @@ class Shooter(GameObject):
     def shoot(self) -> tuple:
         self.recharge = RECHARGE_FRAMES
         tip_x, tip_y = self.get_turret_tip()
-        return tip_x, tip_y, self.angle # ie return format is (tip_x, tip_y, self.angle) for tuple
+        return tip_x, tip_y, self.angle # return format is (tip_x, tip_y, self.angle) for tuple
 
     #Jandre - Created function, uses math libraries to calculate x, y position of turret tip based on angle
     def get_turret_tip(self) -> tuple:
