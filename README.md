@@ -21,6 +21,22 @@ python main.py
 
 Turn your system audio on. Arrow keys move and rotate the turret, space fires.
 
+## Tests
+
+```
+python -m unittest discover -s tests
+```
+
+No display, no pygame and no third party packages needed, on any platform. `tests/headless.py`
+registers a recording stand-in under the name `stddraw` before the game modules are imported, which
+works because every module only touches the graphics library from inside `draw()` and from the
+canvas setup in `GameState.__init__`. Tests can therefore build a real `GameState`, run real frames
+through `update_playing()`, and assert on what would have been drawn.
+
+The suite covers missile ballistics, the shield hit test and degradation, turret clamping and
+recharge, formation layout, wall bouncing and speed scaling, every collision path, and the
+level up, life loss and game over transitions.
+
 ---
 
 ## Architecture
