@@ -23,8 +23,8 @@ MISSILE_RADIUS = 0.005       # drawing radius
 RECHARGE_FRAMES = 18         # frames between consecutive shots
 
 #Enemy Settings
-ENEMY_ROWS = 1
-ENEMY_COLS = 1
+ENEMY_ROWS = 3               # violet / cyan / light blue, top row scores highest
+ENEMY_COLS = 5
 ENEMY_RADIUS = 0.024         # body radius
 ENEMY_SPACING_X = 0.10       # horizontal gap between enemy centres
 ENEMY_SPACING_Y = 0.07       # vertical gap between rows
