@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The game targets 3.12; the older versions are here to catch anything
+        # that quietly depends on a recent syntax or stdlib change.
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # No install step on purpose. The suite stubs out stddraw, so it needs
+      # neither pygame nor a display, and a bare runner is enough.
+      - name: Run tests
+        run: python -m unittest discover -s tests -v

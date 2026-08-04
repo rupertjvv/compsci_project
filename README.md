@@ -1,5 +1,7 @@
 # Cosmic Conquistadors
 
+[![tests](https://github.com/rupertjvv/compsci_project/actions/workflows/tests.yml/badge.svg)](https://github.com/rupertjvv/compsci_project/actions/workflows/tests.yml)
+
 A retro arcade space shooter written in Python. You control a turret defending against a descending
 alien invasion. Clear a wave and the next one arrives faster and drops more bombs, so it keeps going
 until they reach the ground or shoot you off it.
