@@ -18,7 +18,8 @@ every time a laser fires is not playable.
 python main.py
 ```
 
-Turn your system audio on. Arrow keys move and rotate the turret, space fires.
+Turn your system audio on. A and D move the turret, Q and E rotate it, and space fires. H shows the
+help screen with the rest of the controls, and X quits.
 
 ## Tests
 
