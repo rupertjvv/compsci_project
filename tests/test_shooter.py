@@ -1,4 +1,15 @@
-"""Shooter: movement clamping, turret angle limits, recharge and tip geometry."""
+"""
+test_shooter.py - Tests for the player's turret.
+
+It checks:
+ - movement and staying on screen
+ - the turret angle limits
+ - where the turret tip is
+ - the recharge between shots
+ - resetting the position
+
+Author: Rupert
+"""
 
 import math
 import unittest

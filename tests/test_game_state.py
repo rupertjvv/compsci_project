@@ -1,9 +1,16 @@
 """
-GameState: the per-frame controller.
+test_game_state.py - Tests for GameState, the per-frame controller.
 
-These run whole frames through update_playing() with the real Shooter,
-EnemyFormation, Missile, Bomb and Shield objects, so they cover the collision
-and scoring wiring rather than each class in isolation.
+These run whole frames through update_playing() with the real game objects,
+so they check how the classes work together. It checks:
+ - the starting state and the shield layout
+ - scoring and the high score
+ - shields blocking bombs and missiles
+ - losing lives and game over
+ - levelling up
+ - many frames in a row, and drawing in every state
+
+Author: Rupert
 """
 
 import unittest

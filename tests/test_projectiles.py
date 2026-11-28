@@ -1,4 +1,12 @@
-"""Missile and Bomb: ballistics, screen bounds and the active/inactive flag."""
+"""
+test_projectiles.py - Tests for the missile and the bomb.
+
+It checks:
+ - missile flight along the turret angle and leaving the screen
+ - bombs falling and leaving the screen
+
+Author: Rupert
+"""
 
 import math
 import unittest

@@ -1,16 +1,15 @@
 """
-headless.py - lets the game logic be imported and tested without a display.
+headless.py - Lets the game modules be imported and tested without a display.
 
-Every game module does `import stddraw` at module scope, and stddraw pulls in
-pygame and tkinter and opens a window as soon as the canvas is sized. None of
-that is needed to exercise movement, collision or scoring: the game modules
-only touch stddraw from inside their draw() methods and from
-GameState.__init__, where it just sets the canvas size and scale.
+stddraw opens a window as soon as the canvas is sized, and every game module
+imports it. The game only draws inside draw() and the canvas setup in
+GameState.__init__, so a stand-in registered as stddraw before the game is
+imported is enough for the tests. It accepts any function, records the call
+and does nothing else:
+ - install_stub() puts the stand-in in place and returns it
+ - reset() and called() on the stand-in clear and read the call log
 
-So this installs a stand-in module under the name "stddraw" before any game
-module is imported. The stand-in accepts any attribute, records every call,
-and does nothing else. Tests can therefore construct a real GameState, run
-real frames, and still assert on what would have been drawn.
+Author: Rupert
 """
 
 import os

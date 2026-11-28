@@ -1,4 +1,14 @@
-"""Shield: hit points and the rectangular hit test."""
+"""
+test_shield.py - Tests for the shields.
+
+It checks:
+ - hit points going down until the shield is destroyed
+ - the rectangular hit test
+ - a destroyed shield absorbing and drawing nothing
+ - the colour changing as it takes damage
+
+Author: Rupert
+"""
 
 import unittest
 

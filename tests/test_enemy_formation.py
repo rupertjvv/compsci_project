@@ -1,4 +1,16 @@
-"""EnemyFormation: grid layout, scoring tiers, wall bouncing and collisions."""
+"""
+test_enemy_formation.py - Tests for the enemy grid.
+
+It checks:
+ - the grid layout and scoring tiers
+ - elite rounds every third level
+ - movement, wall bouncing and speeding up
+ - missile and shooter collisions
+ - when a level ends
+ - bombing
+
+Author: Rupert
+"""
 
 import random
 import unittest
