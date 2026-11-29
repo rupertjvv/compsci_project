@@ -5,7 +5,7 @@ alien invasion. Clear a wave and the next one arrives faster and drops more bomb
 until they reach the ground or shoot you off it. Every third level the top row spawns as elite
 enemies that take three hits, and the three shields in front of you degrade as they absorb fire.
 
-Built as a three person group project for Computer Science E 214 at Stellenbosch University, 2025.
+Built as a three person group project for Computer Science E 214 at Stellenbosch University, 2026.
 Awarded 100%.
 
 ## Running it
