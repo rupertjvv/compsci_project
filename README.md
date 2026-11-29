@@ -44,9 +44,8 @@ of repeated across six constructors.
 `level_up` and `game_over`. Each frame the run loop dispatches on the current state to the matching
 update and draw pair.
 
-Collision detection uses two approaches, chosen by the shapes involved rather than applied
-uniformly: circle to circle for bombs against the turret, and point in rectangle for projectiles
-against shields.
+Collision detection is circle to circle for missiles against enemies and for anything reaching the
+turret, and point in rectangle for projectiles against shields.
 
 `game_state.py` is the core of the project at about 640 lines, and `constants.py` holds every
 tunable value in one place. `stddraw.py` and `picture.py` are the university supplied graphics
